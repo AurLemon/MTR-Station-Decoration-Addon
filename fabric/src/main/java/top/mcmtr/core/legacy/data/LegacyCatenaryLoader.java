@@ -17,9 +17,8 @@ import org.mtr.libraries.org.msgpack.core.MessagePack;
 import java.nio.file.LinkOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public final class LegacyCatenaryLoader {
@@ -34,77 +33,100 @@ public final class LegacyCatenaryLoader {
         if (!Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
             return;
         }
-        final ObjectArraySet<LegacyTransCatenaryNode> legacyTransCatenaryNodes = new ObjectArraySet<>();
-        try (java.util.stream.Stream<Path> files = Files.walk(source, 2)) {
-            for (Path file : (Iterable<Path>) files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))::iterator) {
-                try (java.io.InputStream input = Files.newInputStream(file);
-                     org.mtr.libraries.org.msgpack.core.MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(input)) {
-                    legacyTransCatenaryNodes.add(new LegacyTransCatenaryNode(new MessagePackReader(unpacker)));
+        try {
+            final Map<String, Catenary> pending = new HashMap<>();
+            final Map<String, Catenary> converted = new HashMap<>();
+            // Keep the first MessagePack object, as in MTR 3. Old files can have trailing bytes.
+            try (java.util.stream.Stream<Path> files = Files.walk(source)) {
+                for (Path file : (Iterable<Path>) files::iterator) {
+                    if (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS)) continue;
+                    if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                        throw new IOException("Unexpected transition entry " + file);
+                    }
+                    try (java.io.InputStream input = Files.newInputStream(file);
+                         org.mtr.libraries.org.msgpack.core.MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(input)) {
+                        final MessagePackReader reader = new MessagePackReader(unpacker);
+                        final LegacyTransCatenaryNode node = new LegacyTransCatenaryNode(reader);
+                        if (!Long.toString(node.getStartPositionLong()).equals(file.getFileName().toString())) {
+                            throw new IOException("Transition node ID mismatch in " + file);
+                        }
+                        node.iterateConnections(connection -> {
+                            final Catenary wire = convertTransition(node.getStartPosition(), connection);
+                            final String id = wire.getHexId();
+                            final Catenary reverse = pending.remove(id);
+                            if (converted.containsKey(id)) {
+                                throw new IllegalArgumentException("Duplicate transition wire " + id);
+                            } else if (reverse == null) {
+                                pending.put(id, wire);
+                            } else if (matchesTransition(wire, reverse, true)) {
+                                converted.put(id, wire);
+                            } else {
+                                throw new IllegalArgumentException("Conflicting reverse transition wire " + id);
+                            }
+                        });
+                    }
                 }
             }
-        } catch (Exception e) {
-            MSDMain.MSD_CORE_LOG.error("Could not read legacy transition wires, retaining {}", source, e);
-            return;
-        }
-        if (legacyTransCatenaryNodes.isEmpty()) {
-            return;
-        }
-        final Set<String> known = new HashSet<>();
-        catenaries.forEach(wire -> known.add(wire.getHexId()));
-        final Set<String> converted = new HashSet<>();
+            if (!pending.isEmpty()) throw new IOException("Unpaired transition wires: " + pending.size());
+            if (converted.isEmpty()) return;
 
-        final Object2ObjectOpenHashMap<UUID, TransCatenaryNodeConnection.CatenaryType> transCatenaryCache = new Object2ObjectOpenHashMap<>();
-        legacyTransCatenaryNodes.forEach(legacyTransCatenaryNode -> {
-            final Position startPosition = legacyTransCatenaryNode.getStartPosition();
-            final long startPositionLong = legacyTransCatenaryNode.getStartPositionLong();
-            legacyTransCatenaryNode.iterateConnections(transCatenaryNodeConnection -> {
-                final TransCatenaryNodeConnection.CatenaryType catenaryType = transCatenaryNodeConnection.getCatenaryType();
-                final Position endPosition = transCatenaryNodeConnection.getEndPoint();
-                final long endPositionLong = transCatenaryNodeConnection.getEndPointLong();
-                final UUID uuid = getUuid(startPositionLong, endPositionLong);
-                final TransCatenaryNodeConnection.CatenaryType oldCatenaryType = transCatenaryCache.get(uuid);
-                if (oldCatenaryType != null) {
-                    final Catenary catenary;
-                    final OffsetPosition startOffsetPosition = new OffsetPosition(transCatenaryNodeConnection.getTransXStart() - startPosition.getX(), transCatenaryNodeConnection.getTransYStart() - startPosition.getY(), transCatenaryNodeConnection.getTransZStart() - startPosition.getZ());
-                    final OffsetPosition endOffsetPosition = new OffsetPosition(transCatenaryNodeConnection.getTransXEnd() - endPosition.getX(), transCatenaryNodeConnection.getTransYEnd() - endPosition.getY(), transCatenaryNodeConnection.getTransZEnd() - endPosition.getZ());
-                    if (Objects.requireNonNull(catenaryType) == TransCatenaryNodeConnection.CatenaryType.TRANS_CATENARY) {
-                        catenary = new Catenary(startPosition, endPosition, startOffsetPosition, endOffsetPosition, CatenaryType.CATENARY);
-                    } else {
-                        catenary = new Catenary(startPosition, endPosition, startOffsetPosition, endOffsetPosition, CatenaryType.ELECTRIC);
-                    }
-                    if (catenary.isValid()) {
-                        converted.add(catenary.getHexId());
-                        if (known.add(catenary.getHexId())) {
-                            catenaries.add(catenary);
-                        }
-                    }
-                } else {
-                    transCatenaryCache.put(uuid, catenaryType);
+            // A matching ID only identifies the node pair, not the wire type or offsets.
+            final Map<String, Catenary> missing = new HashMap<>(converted);
+            for (Catenary existing : catenaries) {
+                final Catenary expected = converted.get(existing.getHexId());
+                if (expected != null) {
+                    verifyTransition(expected, existing);
+                    missing.remove(existing.getHexId());
                 }
-            });
-        });
-        if (converted.isEmpty()) {
-            MSDMain.MSD_CORE_LOG.warn("No complete transition wire pairs, retaining {}", source);
-            return;
-        }
-        loader.save(false);
-        try {
-            for (String id : converted) {
+            }
+            catenaries.addAll(missing.values());
+            loader.save(false);
+            for (Map.Entry<String, Catenary> entry : converted.entrySet()) {
+                final String id = entry.getKey();
                 final Path target = savePath.resolve(KEY_CATENARIES).resolve(id.substring(id.length() - 2)).resolve(id);
                 try (java.io.InputStream input = Files.newInputStream(target);
                      org.mtr.libraries.org.msgpack.core.MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(input)) {
-                    final Catenary saved = new Catenary(new MessagePackReader(unpacker));
-                    if (!saved.isValid() || !id.equals(saved.getHexId())) {
-                        throw new IOException("Invalid saved transition wire " + id);
-                    }
+                    verifyTransition(entry.getValue(), new Catenary(new MessagePackReader(unpacker)));
                 }
             }
             final Path backup = savePath.resolve(KEY_TRANS_CATENARIES + ".backup-" + UUID.randomUUID());
             Files.move(source, backup);
             MSDMain.MSD_CORE_LOG.info("Migrated {} transition wires, originals retained in {}", converted.size(), backup);
         } catch (Exception e) {
-            MSDMain.MSD_CORE_LOG.error("Could not verify or archive transition wires, retaining {}", source, e);
+            MSDMain.MSD_CORE_LOG.error("Could not migrate transition wires, retaining {}", source, e);
         }
+    }
+
+    private static Catenary convertTransition(Position start, TransCatenaryNodeConnection connection) {
+        final Position end = connection.getEndPoint();
+        final CatenaryType type = switch (connection.getCatenaryType()) {
+            case TRANS_CATENARY -> CatenaryType.CATENARY;
+            case TRANS_ELECTRIC -> CatenaryType.ELECTRIC;
+            default -> throw new IllegalArgumentException("Unknown transition wire type");
+        };
+        final OffsetPosition first = new OffsetPosition(connection.getTransXStart() - start.getX(), connection.getTransYStart() - start.getY(), connection.getTransZStart() - start.getZ());
+        final OffsetPosition last = new OffsetPosition(connection.getTransXEnd() - end.getX(), connection.getTransYEnd() - end.getY(), connection.getTransZEnd() - end.getZ());
+        final Catenary wire = new Catenary(start, end, first, last, type);
+        if (start.equals(end) || !wire.isValid()) throw new IllegalArgumentException("Invalid transition wire " + wire.getHexId());
+        return wire;
+    }
+
+    private static void verifyTransition(Catenary expected, Catenary actual) throws IOException {
+        if (!actual.isValid() || !(matchesTransition(expected, actual, false) || matchesTransition(expected, actual, true))) {
+            throw new IOException("Transition wire content mismatch " + expected.getHexId());
+        }
+    }
+
+    private static boolean matchesTransition(Catenary a, Catenary b, boolean reverse) {
+        return a.getCatenaryType() == b.getCatenaryType()
+                && a.getPosition1().equals(reverse ? b.getPosition2() : b.getPosition1())
+                && a.getPosition2().equals(reverse ? b.getPosition1() : b.getPosition2())
+                && sameOffset(a.getOffsetPositionStart(), reverse ? b.getOffsetPositionEnd() : b.getOffsetPositionStart())
+                && sameOffset(a.getOffsetPositionEnd(), reverse ? b.getOffsetPositionStart() : b.getOffsetPositionEnd());
+    }
+
+    private static boolean sameOffset(OffsetPosition a, OffsetPosition b) {
+        return a.getX() == b.getX() && a.getY() == b.getY() && a.getZ() == b.getZ();
     }
 
     public static void loadCatenary(Path savePath, ObjectArraySet<Catenary> catenaries) {
