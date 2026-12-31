@@ -5,8 +5,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import net.neoforged.fml.loading.FMLPaths;
 
 public final class PidsRenderCalibration {
@@ -69,11 +71,19 @@ public final class PidsRenderCalibration {
 			throw new UncheckedIOException("Failed to read PIDS render calibration", exception);
 		}
 
+		Set<String> pidsTypes = new HashSet<>();
 		for (String key : properties.stringPropertyNames()) {
-			if (!key.endsWith(".front.x")) {
+			int frontIndex = key.lastIndexOf(".front.");
+			if (frontIndex > 0) {
+				pidsTypes.add(key.substring(0, frontIndex));
 				continue;
 			}
-			String pidsType = key.substring(0, key.length() - ".front.x".length());
+			int backIndex = key.lastIndexOf(".back.");
+			if (backIndex > 0) {
+				pidsTypes.add(key.substring(0, backIndex));
+			}
+		}
+		for (String pidsType : pidsTypes) {
 			calibration.calibrations.put(pidsType, new Calibration(
 					readTransform(properties, pidsType + ".front"),
 					readTransform(properties, pidsType + ".back")));

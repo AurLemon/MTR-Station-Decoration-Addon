@@ -12,11 +12,13 @@ import top.mcmtr.core.data.OffsetPosition;
 import top.mcmtr.core.data.RigidCatenary;
 
 import java.io.IOException;
-import java.nio.file.FileVisitResult;
+import org.mtr.core.serializer.MessagePackReader;
+import org.mtr.libraries.org.msgpack.core.MessagePack;
+import java.nio.file.LinkOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -25,9 +27,31 @@ public final class LegacyCatenaryLoader {
     private static final String KEY_RIGID_CATENARIES = "rigid_catenaries";
     private static final String KEY_TRANS_CATENARIES = "trans_catenaries";
 
-    public static void loadTransCatenary(Path savePath, ObjectArraySet<Catenary> catenaries) {
+    // Read the retired format without FileLoader's malformed-file deletion. Only retire
+    // the source directory after the current loader has persisted the converted wires.
+    public static void migrateTransCatenary(Path savePath, ObjectArraySet<Catenary> catenaries, FileLoader<Catenary> loader) {
+        final Path source = savePath.resolve(KEY_TRANS_CATENARIES);
+        if (!Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
+            return;
+        }
         final ObjectArraySet<LegacyTransCatenaryNode> legacyTransCatenaryNodes = new ObjectArraySet<>();
-        new FileLoader<>(legacyTransCatenaryNodes, LegacyTransCatenaryNode::new, savePath, KEY_TRANS_CATENARIES);
+        try (java.util.stream.Stream<Path> files = Files.walk(source, 2)) {
+            for (Path file : (Iterable<Path>) files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))::iterator) {
+                try (java.io.InputStream input = Files.newInputStream(file);
+                     org.mtr.libraries.org.msgpack.core.MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(input)) {
+                    legacyTransCatenaryNodes.add(new LegacyTransCatenaryNode(new MessagePackReader(unpacker)));
+                }
+            }
+        } catch (Exception e) {
+            MSDMain.MSD_CORE_LOG.error("Could not read legacy transition wires, retaining {}", source, e);
+            return;
+        }
+        if (legacyTransCatenaryNodes.isEmpty()) {
+            return;
+        }
+        final Set<String> known = new HashSet<>();
+        catenaries.forEach(wire -> known.add(wire.getHexId()));
+        final Set<String> converted = new HashSet<>();
 
         final Object2ObjectOpenHashMap<UUID, TransCatenaryNodeConnection.CatenaryType> transCatenaryCache = new Object2ObjectOpenHashMap<>();
         legacyTransCatenaryNodes.forEach(legacyTransCatenaryNode -> {
@@ -48,32 +72,38 @@ public final class LegacyCatenaryLoader {
                     } else {
                         catenary = new Catenary(startPosition, endPosition, startOffsetPosition, endOffsetPosition, CatenaryType.ELECTRIC);
                     }
-                    catenaries.add(catenary);
+                    if (catenary.isValid()) {
+                        converted.add(catenary.getHexId());
+                        if (known.add(catenary.getHexId())) {
+                            catenaries.add(catenary);
+                        }
+                    }
                 } else {
                     transCatenaryCache.put(uuid, catenaryType);
                 }
             });
         });
-        Path transCatenarySavePath = savePath.resolve(KEY_TRANS_CATENARIES);
-        if (Files.exists(transCatenarySavePath)) {
-            try {
-                Files.walkFileTree(transCatenarySavePath, new SimpleFileVisitor<Path>() {
-                    @Override
-                    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                        Files.delete(file);
-                        return FileVisitResult.CONTINUE;
+        if (converted.isEmpty()) {
+            MSDMain.MSD_CORE_LOG.warn("No complete transition wire pairs, retaining {}", source);
+            return;
+        }
+        loader.save(false);
+        try {
+            for (String id : converted) {
+                final Path target = savePath.resolve(KEY_CATENARIES).resolve(id.substring(id.length() - 2)).resolve(id);
+                try (java.io.InputStream input = Files.newInputStream(target);
+                     org.mtr.libraries.org.msgpack.core.MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(input)) {
+                    final Catenary saved = new Catenary(new MessagePackReader(unpacker));
+                    if (!saved.isValid() || !id.equals(saved.getHexId())) {
+                        throw new IOException("Invalid saved transition wire " + id);
                     }
-
-                    @Override
-                    public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
-                        Files.delete(dir);
-                        return FileVisitResult.CONTINUE;
-                    }
-                });
-                Files.deleteIfExists(transCatenarySavePath);
-            } catch (IOException e) {
-                MSDMain.MSD_CORE_LOG.error("TransCatenary files delete fail,ignored");
+                }
             }
+            final Path backup = savePath.resolve(KEY_TRANS_CATENARIES + ".backup-" + UUID.randomUUID());
+            Files.move(source, backup);
+            MSDMain.MSD_CORE_LOG.info("Migrated {} transition wires, originals retained in {}", converted.size(), backup);
+        } catch (Exception e) {
+            MSDMain.MSD_CORE_LOG.error("Could not verify or archive transition wires, retaining {}", source, e);
         }
     }
 

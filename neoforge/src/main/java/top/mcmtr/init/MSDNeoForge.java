@@ -36,6 +36,7 @@ public class MSDNeoForge {
 		MSDItems.register(modEventBus);
 		MSDCreativeTabs.register(modEventBus);
 		new MSDNeoForgeRuntime();
+		modEventBus.addListener(top.mcmtr.packet.CatenaryDelta::register);
 		NeoForge.EVENT_BUS.addListener(MSDProbeBlockEntityCommand::register);
 		NeoForge.EVENT_BUS.addListener(MSDProbeCatenaryCommand::register);
 		NeoForge.EVENT_BUS.addListener(MSDProbeCustomTextCommand::register);

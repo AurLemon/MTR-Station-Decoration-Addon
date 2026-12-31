@@ -14,7 +14,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.mtr.block.BlockNode;
+import top.mcmtr.block.NewCatenaryNodeBlock;
 import top.mcmtr.block.DecorationCeilingBlock;
 import top.mcmtr.block.DecorationCeilingLightBlock;
 import top.mcmtr.block.DecorationBookBlock;
@@ -30,6 +30,7 @@ import top.mcmtr.block.YamanoteRailwaySignPoleBlock;
 import top.mcmtr.block.DisplayBoardHorizontalBlock;
 import top.mcmtr.block.DisplayBoardVerticalBlock;
 import top.mcmtr.block.HallSeatBlock;
+import top.mcmtr.block.LegacyLaptopBlock;
 import top.mcmtr.block.OldDecorationRackBlock;
 import top.mcmtr.block.OldElectricPoleBlock;
 import top.mcmtr.block.OldNodeBlock;
@@ -44,6 +45,7 @@ import top.mcmtr.block.YuuniPIDSPoleBlock;
 import top.mcmtr.block.YuuniPIDSBlock;
 import top.mcmtr.block.YuuniTicketBlock;
 import top.mcmtr.init.MSDNeoForge;
+import top.mcmtr.item.ModelBlockItem;
 
 public final class MSDBlocks {
 
@@ -60,9 +62,11 @@ public final class MSDBlocks {
 			"yamanote_railway_sign_7_even", "yamanote_railway_sign_7_odd",
 			"yamanote_railway_sign_middle", "yamanote_railway_sign_pole",
 			"yamanote_4_pids", "yamanote_5_pids", "yamanote_6_pids", "yamanote_7_pids",
-			"display_board_horizontal", "display_board_vertical",
+			"display_board_horizontal", "display_board_vertical", "display_board_vertically",
+			"railing_stair_flat", "railing_stair_flat_mirror", "railing_stair_glass", "railing_stair_glass_mirror",
 			"yuuni_ticket", "surveillance_cameras", "surveillance_cameras_wall",
 			"hall_seat_middle", "hall_seat_side", "hall_seat_side_mirror",
+			"ceiling_double", "ceiling_double_light", "laptop",
 			"decoration_ceiling", "decoration_ceiling_light", "decoration_book", "decoration_floor", "decoration_pc", "decoration_stair",
 			"railing_stair_start", "railing_stair", "railing_stair_end", "railing_stair_corner", "railing_stair_corner_2",
 			"railing_stair_start_mirror", "railing_stair_mirror", "railing_stair_end_mirror", "railing_stair_corner_mirror", "railing_stair_corner_mirror_2",
@@ -114,10 +118,12 @@ public final class MSDBlocks {
 			register("yamanote_7_pids", () -> new Yamanote7PIDSBlock(baseProperties().noOcclusion(), () -> MSDBlockEntities.YAMANOTE_7_PIDS.get()));
 	public static final DeferredBlock<Block> DISPLAY_BOARD_HORIZONTAL =
 			register("display_board_horizontal", () -> new DisplayBoardHorizontalBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
+	public static final DeferredBlock<Block> DISPLAY_BOARD_VERTICALLY =
+			register("display_board_vertically", () -> new DisplayBoardVerticalBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> DISPLAY_BOARD_VERTICAL =
 			register("display_board_vertical", () -> new DisplayBoardVerticalBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> NEW_CATENARY_NODE =
-			register("new_catenary_node", () -> new BlockNode.BlockContinuousMovementNode(baseProperties().noOcclusion(), false, true));
+			register("new_catenary_node", () -> new NewCatenaryNodeBlock(baseProperties().noOcclusion()));
 	public static final DeferredBlock<Block> RIGID_CATENARY_NODE =
 			register("rigid_catenary_node", () -> new RigidCatenaryNodeBlock(baseProperties().noOcclusion()));
 	public static final DeferredBlock<Block> CATENARY_WITH_LONG =
@@ -149,13 +155,19 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> SURVEILLANCE_CAMERAS_WALL =
 			register("surveillance_cameras_wall", () -> new SurveillanceCamerasBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> HALL_SEAT_MIDDLE =
-			register("hall_seat_middle", () -> new HallSeatBlock(baseProperties()));
+			register("hall_seat_middle", () -> new HallSeatBlock(baseProperties().noOcclusion()));
 	public static final DeferredBlock<Block> HALL_SEAT_SIDE =
-			register("hall_seat_side", () -> new HallSeatBlock(baseProperties()));
+			register("hall_seat_side", () -> new HallSeatBlock(baseProperties().noOcclusion()));
 	public static final DeferredBlock<Block> HALL_SEAT_SIDE_MIRROR =
-			register("hall_seat_side_mirror", () -> new HallSeatBlock(baseProperties()));
+			register("hall_seat_side_mirror", () -> new HallSeatBlock(baseProperties().noOcclusion()));
+	public static final DeferredBlock<Block> LAPTOP =
+			register("laptop", () -> new LegacyLaptopBlock(baseProperties().noOcclusion().requiresCorrectToolForDrops().lightLevel(state -> 2)));
+	public static final DeferredBlock<Block> CEILING_DOUBLE =
+			register("ceiling_double", () -> new DecorationCeilingBlock(baseProperties().strength(1).noOcclusion().requiresCorrectToolForDrops()));
+	public static final DeferredBlock<Block> CEILING_DOUBLE_LIGHT =
+			register("ceiling_double_light", () -> new DecorationCeilingLightBlock(baseProperties().strength(1).noOcclusion().requiresCorrectToolForDrops().lightLevel(state -> 15)));
 	public static final DeferredBlock<Block> DECORATION_CEILING =
-			register("decoration_ceiling", () -> new DecorationCeilingBlock(baseProperties().noOcclusion()));
+			register("decoration_ceiling", () -> new DecorationCeilingBlock(baseProperties().noOcclusion().lightLevel(state -> 3)));
 	public static final DeferredBlock<Block> DECORATION_CEILING_LIGHT =
 			register("decoration_ceiling_light", () -> new DecorationCeilingLightBlock(baseProperties().noOcclusion().lightLevel(state -> 15)));
 	public static final DeferredBlock<Block> DECORATION_BOOK =
@@ -165,7 +177,15 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> DECORATION_PC =
 			register("decoration_pc", () -> new DecorationPCBlock(baseProperties().noOcclusion()));
 	public static final DeferredBlock<Block> DECORATION_STAIR =
-			register("decoration_stair", () -> new DecorationStairBlock(baseProperties()));
+			register("decoration_stair", () -> new DecorationStairBlock(baseProperties().noOcclusion()));
+	public static final DeferredBlock<Block> RAILING_STAIR_FLAT =
+			register("railing_stair_flat", () -> new RailingStairBlock(baseProperties().noOcclusion(), false, 0));
+	public static final DeferredBlock<Block> RAILING_STAIR_FLAT_MIRROR =
+			register("railing_stair_flat_mirror", () -> new RailingStairBlock(baseProperties().noOcclusion(), true, 0));
+	public static final DeferredBlock<Block> RAILING_STAIR_GLASS =
+			register("railing_stair_glass", () -> new RailingStairBlock(baseProperties().noOcclusion(), false, 0));
+	public static final DeferredBlock<Block> RAILING_STAIR_GLASS_MIRROR =
+			register("railing_stair_glass_mirror", () -> new RailingStairBlock(baseProperties().noOcclusion(), true, 0));
 	public static final DeferredBlock<Block> RAILING_STAIR_START =
 			register("railing_stair_start", () -> new RailingStairBlock(baseProperties().noOcclusion(), false, 1));
 	public static final DeferredBlock<Block> RAILING_STAIR =
@@ -285,7 +305,17 @@ public final class MSDBlocks {
 
 	private static DeferredBlock<Block> register(String name, Supplier<? extends Block> supplier) {
 		final DeferredBlock<Block> block = BLOCKS.register(name, supplier);
-		BLOCK_ITEMS.put(name, ITEMS.registerSimpleBlockItem(name, block));
+		final int models = switch (name) {
+			case "decoration_ceiling", "decoration_ceiling_light", "decoration_floor", "decoration_pc" -> 1;
+			case "yuuni_standing_sign", "yuuni_standing_sign_1", "yuuni_standing_sign_pole",
+					"surveillance_cameras", "surveillance_cameras_wall", "decoration_book", "decoration_stair" -> 2;
+			case "hall_seat_middle", "hall_seat_side", "hall_seat_side_mirror" -> 3;
+			case "display_board_horizontal", "display_board_vertical", "display_board_vertically",
+					"railing_stair_flat", "railing_stair_flat_mirror", "railing_stair_glass", "railing_stair_glass_mirror" -> 6;
+			default -> 0;
+		};
+		BLOCK_ITEMS.put(name, models == 0 ? ITEMS.registerSimpleBlockItem(name, block)
+				: ITEMS.<BlockItem>register(name, () -> new ModelBlockItem(block.get(), models)));
 		return block;
 	}
 

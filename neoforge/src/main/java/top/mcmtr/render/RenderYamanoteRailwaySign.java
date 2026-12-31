@@ -7,6 +7,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
 import org.mtr.render.BlockEntityRendererExtension;
+import top.mcmtr.mod.config.Config;
 import org.mtr.resource.SignResource;
 import top.mcmtr.block.YamanoteRailwaySignBlock;
 
@@ -23,6 +24,9 @@ public class RenderYamanoteRailwaySign extends BlockEntityRendererExtension<Yama
 			int packedLight,
 			int packedOverlay) {
 		if (!(blockEntity.getBlockState().getBlock() instanceof YamanoteRailwaySignBlock signBlock)) {
+			return;
+		}
+		if (blockEntity.getSignIds().length != signBlock.getLength()) {
 			return;
 		}
 
@@ -45,5 +49,10 @@ public class RenderYamanoteRailwaySign extends BlockEntityRendererExtension<Yama
 				0.003125F,
 				false);
 		poseStack.popPose();
+	}
+
+	@Override
+	public int getViewDistance() {
+		return Config.getYamanoteRailwaySignMaxViewDistance();
 	}
 }

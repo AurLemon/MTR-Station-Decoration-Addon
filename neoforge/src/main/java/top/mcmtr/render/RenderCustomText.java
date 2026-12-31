@@ -5,10 +5,12 @@ import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
 import org.mtr.block.IBlock;
 import org.mtr.render.BlockEntityRendererExtension;
+import top.mcmtr.mod.config.Config;
 import top.mcmtr.block.AbstractStandingSignBlock;
 
 public class RenderCustomText extends BlockEntityRendererExtension<AbstractStandingSignBlock.StandingSignBlockEntity> {
@@ -71,9 +73,9 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 			int packedOverlay) {
 		final Direction facing = IBlock.getStatePropertySafe(blockEntity.getBlockState(), AbstractStandingSignBlock.FACING);
 		final StandingSignRenderTuning tuning = StandingSignRenderCalibration.resolve(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState()));
-		renderSide(blockEntity, poseStack, bufferSource, packedLight, facing, false);
+		renderSide(blockEntity, poseStack, bufferSource, facing, false, tuning);
 		if (tuning.renderBackText()) {
-			renderSide(blockEntity, poseStack, bufferSource, packedLight, facing, true);
+			renderSide(blockEntity, poseStack, bufferSource, facing, true, tuning);
 		}
 	}
 
@@ -81,27 +83,30 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 			AbstractStandingSignBlock.StandingSignBlockEntity blockEntity,
 			PoseStack poseStack,
 			MultiBufferSource bufferSource,
-			int packedLight,
 			Direction facing,
-			boolean backSide) {
-		final StandingSignRenderTuning tuning = StandingSignRenderCalibration.resolve(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState()));
+			boolean backSide,
+			StandingSignRenderTuning tuning) {
+		final Direction renderFacing = backSide ? facing.getOpposite() : facing;
 		for (int i = 0; i < maxMessages; i++) {
-			final String[] splitText = blockEntity.getMessage(i).split("\\|", 2);
-			final String bigText = splitText[0];
-			final String smallText = splitText.length > 1 ? splitText[1] : null;
+			final String[] splitText = blockEntity.getMessage(i).split("\\|");
+			final String bigText = splitText.length > 0 ? splitText[0] : "";
+			final String smallText = splitText.length > 1 ? splitText[splitText.length - 1] : null;
 			final float bigScale = smallText == null ? scale : firstRowScale;
 			final float smallScale = smallText == null ? 0 : secondRowScale;
 
 			poseStack.pushPose();
-			poseStack.mulPose(Axis.YP.rotationDegrees(tuning.yawCorrectionDegrees() + (rotate90 ? 90 : 0) - facing.toYRot() + (backSide ? 180F : 0F)));
+			if (backSide) {
+				poseStack.translate(facing.getStepX(), facing.getStepY(), facing.getStepZ());
+			}
+			poseStack.mulPose(Axis.YP.rotationDegrees(tuning.yawCorrectionDegrees() + (rotate90 ? 90 : 0) - renderFacing.toYRot()));
 			poseStack.mulPose(Axis.ZP.rotationDegrees(180));
 			poseStack.translate(
-					(startX - 8) / 16F + tuning.translateX(),
+					(backSide ? (13 - startX) : (startX - 8)) / 16F + tuning.translateX(),
 					-startY / 16F + i * maxHeight / maxMessages / 16F + tuning.translateY(),
 					(startZ - 8) / 16F + (backSide ? tuning.backDepthNudge() : tuning.frontDepthNudge()) + tuning.translateZ());
-			renderText(poseStack, bufferSource, bigText, colors[i], maxWidth * bigScale / 16F, 0, bigScale, false, tuning, packedLight);
+			renderText(poseStack, bufferSource, bigText, colors[i], maxWidth * bigScale / 16F, 0, bigScale, backSide, tuning);
 			if (smallText != null) {
-				renderText(poseStack, bufferSource, smallText, colors[i], maxWidth * smallScale / 16F, 8 / bigScale + rowSpacing, smallScale, false, tuning, packedLight);
+				renderText(poseStack, bufferSource, smallText, colors[i], maxWidth * smallScale / 16F, 8 / bigScale + rowSpacing, smallScale, backSide, tuning);
 			}
 			poseStack.popPose();
 		}
@@ -116,8 +121,7 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 			double y,
 			float scale,
 			boolean rightAlign,
-			StandingSignRenderTuning tuning,
-			int packedLight) {
+			StandingSignRenderTuning tuning) {
 		poseStack.pushPose();
 		poseStack.translate(0, y, 0);
 		poseStack.scale(1 / scale, 1 / scale, 1 / scale);
@@ -126,7 +130,12 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 		if (textWidth > maxWidth) {
 			poseStack.scale(maxWidth / textWidth, 1, 1);
 		}
-		font.drawInBatch(text, rightAlign ? Math.max(0, maxWidth - textWidth) : 0, 0, color | 0xFF000000, false, poseStack.last().pose(), bufferSource, tuning.seeThroughText() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, 0, packedLight);
+		font.drawInBatch(text, rightAlign ? Math.max(0, maxWidth - textWidth) : 0, 0, color | 0xFF000000, false, poseStack.last().pose(), bufferSource, tuning.seeThroughText() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
 		poseStack.popPose();
+	}
+
+	@Override
+	public int getViewDistance() {
+		return Config.getCustomTextSignMaxViewDistance();
 	}
 }

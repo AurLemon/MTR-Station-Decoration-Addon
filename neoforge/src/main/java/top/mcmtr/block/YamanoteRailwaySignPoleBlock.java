@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -24,6 +26,16 @@ public class YamanoteRailwaySignPoleBlock extends BlockPoleCheckBase {
 	}
 
 	@Override
+	protected BlockState rotate(BlockState state, Rotation rotation) {
+		return state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+	}
+
+	@Override
+	protected BlockState mirror(BlockState state, Mirror mirror) {
+		return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+	}
+
+	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
 		builder.add(BlockStateProperties.HORIZONTAL_FACING, TYPE);
 	}
@@ -40,8 +52,20 @@ public class YamanoteRailwaySignPoleBlock extends BlockPoleCheckBase {
 	}
 
 	@Override
+	protected BlockState placeWithState(BlockState stateBelow) {
+		final int type;
+		if (stateBelow.getBlock() instanceof YamanoteRailwaySignBlock signBlock) {
+			type = (signBlock.getLength() + (signBlock.isOdd() ? 2 : 0)) % 4;
+		} else {
+			type = IBlock.getStatePropertySafe(stateBelow, TYPE);
+		}
+		return super.placeWithState(stateBelow).setValue(TYPE, type);
+	}
+
+	@Override
 	protected boolean isBlock(BlockBehaviour block) {
-		return block instanceof YamanoteRailwaySignPoleBlock;
+		return (block instanceof YamanoteRailwaySignBlock signBlock && signBlock.getLength() > 0)
+				|| block instanceof YamanoteRailwaySignPoleBlock;
 	}
 
 	@Override

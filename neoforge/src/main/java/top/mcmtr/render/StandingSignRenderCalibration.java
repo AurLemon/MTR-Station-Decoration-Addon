@@ -5,8 +5,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import net.neoforged.fml.loading.FMLPaths;
 
 public final class StandingSignRenderCalibration {
@@ -84,11 +86,14 @@ public final class StandingSignRenderCalibration {
 		} catch (IOException exception) {
 			throw new UncheckedIOException("Failed to read standing sign render calibration", exception);
 		}
+		Set<String> signTypes = new HashSet<>();
 		for (String key : properties.stringPropertyNames()) {
-			if (!key.endsWith(".yaw")) {
-				continue;
+			int dotIndex = key.lastIndexOf('.');
+			if (dotIndex > 0) {
+				signTypes.add(key.substring(0, dotIndex));
 			}
-			String signType = key.substring(0, key.length() - 4);
+		}
+		for (String signType : signTypes) {
 			calibration.transforms.put(signType, new Transform(
 					readFloat(properties, signType + ".yaw"),
 					readFloat(properties, signType + ".x"),

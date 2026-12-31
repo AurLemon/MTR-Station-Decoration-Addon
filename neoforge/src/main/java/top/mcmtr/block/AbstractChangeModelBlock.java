@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import top.mcmtr.item.ModelBlockItem;
 
 public abstract class AbstractChangeModelBlock extends Block {
 
@@ -28,7 +29,8 @@ public abstract class AbstractChangeModelBlock extends Block {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return defaultState(defaultBlockState()).setValue(FACING, context.getHorizontalDirection());
+		return defaultBlockState().setValue(FACING, context.getHorizontalDirection())
+				.setValue(getTypeProperty(), ModelBlockItem.selectedModel(context.getItemInHand(), defaultTypeValue()));
 	}
 
 	@Override

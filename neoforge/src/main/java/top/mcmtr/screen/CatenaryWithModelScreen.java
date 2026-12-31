@@ -10,12 +10,12 @@ import net.minecraft.network.chat.Component;
 import org.mtr.registry.RegistryClient;
 import top.mcmtr.block.BlockCatenaryWithModel;
 import top.mcmtr.packet.MSDPacketUpdateModel;
+import top.mcmtr.render.CatenaryRenderer;
 
 public class CatenaryWithModelScreen extends Screen {
 
 	private final BlockPos blockPos;
 	private final Screen previousScreen;
-	private final boolean isConnected;
 	private final EditBox offsetXField;
 	private final EditBox offsetYField;
 	private final EditBox offsetZField;
@@ -25,7 +25,6 @@ public class CatenaryWithModelScreen extends Screen {
 		super(Component.translatable("gui.mtr.model_translation"));
 		this.blockPos = blockPos;
 		this.previousScreen = Minecraft.getInstance().screen;
-		this.isConnected = isConnected;
 		this.offsetXField = new EditBox(Minecraft.getInstance().font, 0, 0, 0, 20, Component.literal("offsetX"));
 		this.offsetYField = new EditBox(Minecraft.getInstance().font, 0, 0, 0, 20, Component.literal("offsetY"));
 		this.offsetZField = new EditBox(Minecraft.getInstance().font, 0, 0, 0, 20, Component.literal("offsetZ"));
@@ -41,8 +40,8 @@ public class CatenaryWithModelScreen extends Screen {
 		super.init();
 		clearWidgets();
 
-		final int panelWidth = Math.min(width - 40, 360);
-		final int startX = (width - panelWidth) / 2;
+		final int panelWidth = Math.min(width - 20, 184);
+		final int startX = 10;
 		int y = 50;
 
 		configureField(offsetXField, startX, y + 12, panelWidth);
@@ -57,7 +56,7 @@ public class CatenaryWithModelScreen extends Screen {
 		configureField(rotationYField, startX, y + 12, panelWidth);
 		addRenderableWidget(rotationYField);
 
-		y += 54;
+		y += 40;
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> saveAndClose())
 				.bounds(startX, y, (panelWidth - 10) / 2, 20)
 				.build());
@@ -68,14 +67,13 @@ public class CatenaryWithModelScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		renderBackground(guiGraphics, mouseX, mouseY, partialTick);
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-		final int panelWidth = Math.min(width - 40, 360);
-		final int startX = (width - panelWidth) / 2;
+		final int panelWidth = Math.min(width - 20, 184);
+		final int startX = 10;
 		int y = 22;
 
-		guiGraphics.drawCenteredString(font, title, width / 2, y, 0xFFFFFF);
+		guiGraphics.drawCenteredString(font, title, startX + panelWidth / 2, y, 0xFFFFFF);
 		y += 28;
 		guiGraphics.drawString(font, "offsetX", startX, y, 0xC0C0C0, false);
 		y += 36;
@@ -84,9 +82,20 @@ public class CatenaryWithModelScreen extends Screen {
 		guiGraphics.drawString(font, "offsetZ", startX, y, 0xC0C0C0, false);
 		y += 36;
 		guiGraphics.drawString(font, "rotationY", startX, y, 0xC0C0C0, false);
-		if (isConnected) {
-			guiGraphics.drawString(font, "Connected catenary preview is not migrated yet.", startX, height - 28, 0x909090, false);
-		}
+		CatenaryRenderer.preview(new CatenaryRenderer.ModelPreview(blockPos,
+				parse(offsetXField.getValue(), -1, 1), parse(offsetYField.getValue(), -1, 1),
+				parse(offsetZField.getValue(), -1, 1), parse(rotationYField.getValue(), 0, 360)));
+	}
+
+	@Override
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		graphics.fill(0, 0, Math.min(width, 204), height, 0x99000000);
+	}
+
+	@Override
+	public void removed() {
+		CatenaryRenderer.clearPreview();
+		super.removed();
 	}
 
 	@Override
@@ -118,7 +127,8 @@ public class CatenaryWithModelScreen extends Screen {
 
 	private static double parse(String text, double minValue, double maxValue) {
 		try {
-			return Math.max(minValue, Math.min(maxValue, Double.parseDouble(text)));
+			final double value = Double.parseDouble(text);
+			return Double.isFinite(value) ? Math.max(minValue, Math.min(maxValue, value)) : 0;
 		} catch (NumberFormatException ignored) {
 			return 0;
 		}

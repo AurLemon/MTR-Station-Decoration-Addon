@@ -1,16 +1,21 @@
 package top.mcmtr.block;
 
+import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -25,7 +30,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -35,10 +39,9 @@ import org.mtr.block.IBlock;
 import org.mtr.registry.RegistryServer;
 import top.mcmtr.packet.MSDPacketOpenCatenaryWithModelScreen;
 
-public class BlockCatenaryWithModel extends Block implements EntityBlock {
+public class BlockCatenaryWithModel extends Block implements EntityBlock, CatenaryNode {
 
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-	public static final BooleanProperty IS_CONNECTED = BooleanProperty.create("is_connected");
 
 	private final CatenaryModel catenaryModel;
 	private final Supplier<BlockEntityType<BlockCatenaryWithModelEntity>> blockEntityType;
@@ -51,6 +54,21 @@ public class BlockCatenaryWithModel extends Block implements EntityBlock {
 		this.catenaryModel = catenaryModel;
 		this.blockEntityType = blockEntityType;
 		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(IS_CONNECTED, false));
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+		final String model = catenaryModel.getModelId();
+		tooltip.add(Component.translatable(model.startsWith("catenary_long") ? "tooltip.msd.catenary_reverse" : "tooltip.msd.catenary_positive").withStyle(ChatFormatting.GOLD));
+		if (model.endsWith("_top")) {
+			tooltip.add(Component.translatable("tooltip.msd.catenary_top").withStyle(ChatFormatting.GRAY));
+		}
+		if (model.contains("_counterweight")) {
+			tooltip.add(Component.translatable("tooltip.msd.catenary_counterweight").withStyle(ChatFormatting.GRAY));
+		}
+		if (model.endsWith("_mirror")) {
+			tooltip.add(Component.translatable("tooltip.msd.mirror").withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	@Override
@@ -104,6 +122,12 @@ public class BlockCatenaryWithModel extends Block implements EntityBlock {
 	}
 
 	@Override
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		CatenaryNode.onReplaced(state, level, pos, newState);
+		super.onRemove(state, level, pos, newState, movedByPiston);
+	}
+
+	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return Shapes.block();
 	}
@@ -121,7 +145,7 @@ public class BlockCatenaryWithModel extends Block implements EntityBlock {
 		});
 	}
 
-	public static class BlockCatenaryWithModelEntity extends BlockEntity {
+	public static class BlockCatenaryWithModelEntity extends BlockEntity implements CatenaryNode.Endpoint {
 
 		private static final String KEY_OFFSET_POSITION = "msd_offset_position_";
 		private static final String KEY_ROTATE_POSITION = "msd_rotate_position_";

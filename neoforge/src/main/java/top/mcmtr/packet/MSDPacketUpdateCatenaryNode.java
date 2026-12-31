@@ -4,10 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.mtr.packet.PacketHandler;
 import org.mtr.packet.PacketBufferReceiver;
 import org.mtr.packet.PacketBufferSender;
+import org.mtr.packet.PacketHandler;
 import top.mcmtr.block.OldNodeBlock;
+import top.mcmtr.init.MSDNeoForgeRuntime;
 
 public final class MSDPacketUpdateCatenaryNode extends PacketHandler {
 
@@ -40,8 +41,11 @@ public final class MSDPacketUpdateCatenaryNode extends PacketHandler {
 
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayer) {
+		final MSDNeoForgeRuntime runtime = MSDNeoForgeRuntime.getInstance();
+		if (runtime == null || !MSDNeoForgeRuntime.canEdit(serverPlayer, blockPos)) return;
 		final BlockEntity blockEntity = serverPlayer.level().getBlockEntity(blockPos);
-		if (blockEntity instanceof OldNodeBlock.OldNodeBlockEntity oldNodeBlockEntity) {
+		if (blockEntity instanceof OldNodeBlock.OldNodeBlockEntity oldNodeBlockEntity
+				&& runtime.resetOffset(serverPlayer.serverLevel(), blockPos, offsetX, offsetY, offsetZ)) {
 			oldNodeBlockEntity.setOffsetPosition(offsetX, offsetY, offsetZ);
 		}
 	}

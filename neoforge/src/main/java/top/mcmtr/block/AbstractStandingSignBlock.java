@@ -31,6 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.mtr.block.IBlock;
 import org.mtr.registry.RegistryServer;
+import top.mcmtr.item.ModelBlockItem;
 import top.mcmtr.packet.MSDPacketOpenCustomScreen;
 
 public abstract class AbstractStandingSignBlock extends Block implements EntityBlock {
@@ -58,7 +59,8 @@ public abstract class AbstractStandingSignBlock extends Block implements EntityB
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getCounterClockWise()).setValue(TYPE, 0);
+		return defaultBlockState().setValue(FACING, context.getHorizontalDirection())
+				.setValue(TYPE, ModelBlockItem.selectedModel(context.getItemInHand(), 0));
 	}
 
 	@Override

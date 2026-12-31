@@ -34,7 +34,8 @@ public abstract class RenderPIDSMixin {
 		if (!RenderCalibrationFeature.isEnabled()) {
 			return;
 		}
-		PidsRenderCalibration.Transform transform = PidsRenderCalibration.get(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState())).front();
+		final boolean backFace = !blockPos.equals(blockEntity.getBlockPos());
+		PidsRenderCalibration.Transform transform = PidsRenderCalibration.get(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState())).transform(backFace);
 		poseStack.translate(transform.x(), transform.y(), transform.z());
 	}
 
@@ -53,7 +54,8 @@ public abstract class RenderPIDSMixin {
 		if (!RenderCalibrationFeature.isEnabled()) {
 			return;
 		}
-		float tilt = PidsRenderCalibration.get(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState())).front().tilt();
+		final boolean backFace = !blockPos.equals(blockEntity.getBlockPos());
+		float tilt = PidsRenderCalibration.get(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState())).transform(backFace).tilt();
 		if (tilt != 0F) {
 			poseStack.mulPose(Axis.XP.rotationDegrees(tilt));
 		}

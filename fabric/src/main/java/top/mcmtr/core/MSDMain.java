@@ -45,6 +45,12 @@ public class MSDMain {
         MSD_CORE_LOG.info("MSD server started with dimensions {}", Arrays.toString(dimensions));
     }
 
+    /** Access only on the owning tick thread. Threaded simulators must use the message queue. */
+    @Nullable
+    public MSDSimulator getManualSimulator(int worldIndex) {
+        return scheduledExecutorService == null && worldIndex >= 0 && worldIndex < simulators.size() ? simulators.get(worldIndex) : null;
+    }
+
     public void manualTick() {
         simulators.forEach(MSDSimulator::tick);
     }

@@ -31,10 +31,13 @@ public abstract class PIDSConfigScreenMixin {
 
 	@Inject(method = "onTick", at = @At("TAIL"), remap = false)
 	private void msd$addRenderCalibrationButton(CallbackInfo ci) {
-		if (!RenderCalibrationFeature.isEnabled() || msd$renderCalibrationButton != null) {
+		if (!RenderCalibrationFeature.isEnabled()) {
 			return;
 		}
 		Screen screen = (Screen) (Object) this;
+		if (msd$renderCalibrationButton != null && screen.children().contains(msd$renderCalibrationButton)) {
+			return;
+		}
 		msd$renderCalibrationButton = ScreenWidgetHelper.addButton(screen, Button.builder(Component.literal("Render Calibration"), button -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (minecraft.level == null) {

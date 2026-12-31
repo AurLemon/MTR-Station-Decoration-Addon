@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import top.mcmtr.block.YamanoteRailwaySignBlock;
 import top.mcmtr.render.RenderCalibrationFeature;
 import top.mcmtr.render.RenderCalibrationKey;
 import top.mcmtr.screen.YamanoteRenderCalibrationScreen;
@@ -25,20 +26,31 @@ public abstract class WindowBaseMixin {
 
 	@Inject(method = "onTick", at = @At("TAIL"), remap = false)
 	private void msd$addYamanoteCalibrationButton(CallbackInfo ci) {
-		if (!RenderCalibrationFeature.isEnabled() || msd$renderCalibrationButton != null || !((Object) this instanceof RailwaySignScreen railwaySignScreen)) {
+		if (!RenderCalibrationFeature.isEnabled() || !((Object) this instanceof RailwaySignScreen railwaySignScreen)) {
 			return;
 		}
 		Screen screen = (Screen) (Object) this;
+		if (msd$renderCalibrationButton != null && screen.children().contains(msd$renderCalibrationButton)) {
+			return;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null) {
+			return;
+		}
+		BlockEntity currentBlockEntity = minecraft.level.getBlockEntity(((RailwaySignScreenAccessor) (Object) railwaySignScreen).msd$getSignPos());
+		if (!(currentBlockEntity instanceof YamanoteRailwaySignBlock.YamanoteRailwaySignBlockEntity)) {
+			return;
+		}
 		msd$renderCalibrationButton = ScreenWidgetHelper.addButton(screen, Button.builder(Component.literal("Render Calibration"), button -> {
-			Minecraft minecraft = Minecraft.getInstance();
-			if (minecraft.level == null) {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.level == null) {
 				return;
 			}
-			BlockEntity blockEntity = minecraft.level.getBlockEntity(((RailwaySignScreenAccessor) (Object) railwaySignScreen).msd$getSignPos());
-			if (blockEntity == null) {
+			BlockEntity blockEntity = mc.level.getBlockEntity(((RailwaySignScreenAccessor) (Object) railwaySignScreen).msd$getSignPos());
+			if (!(blockEntity instanceof YamanoteRailwaySignBlock.YamanoteRailwaySignBlockEntity)) {
 				return;
 			}
-			minecraft.setScreen(new YamanoteRenderCalibrationScreen(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState()), screen));
+			mc.setScreen(new YamanoteRenderCalibrationScreen(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState()), screen));
 		}).bounds(screen.width - 170, screen.height - 28, 160, 20).build());
 	}
 

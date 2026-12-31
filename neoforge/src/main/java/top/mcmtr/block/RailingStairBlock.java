@@ -1,6 +1,12 @@
 package top.mcmtr.block;
 
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +28,26 @@ public class RailingStairBlock extends AbstractChangeModelBlock {
 		super(properties);
 		this.mirror = mirror;
 		this.defaultType = defaultType;
+		registerDefaultState(defaultBlockState().setValue(TYPE, defaultType));
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+		if (mirror) {
+			tooltip.add(Component.translatable("tooltip.msd.mirror").withStyle(ChatFormatting.GOLD));
+		}
+		final boolean glass = getDescriptionId().contains("_glass");
+		tooltip.add(Component.translatable(glass ? "tooltip.msd.metal_glass" : "tooltip.msd.metal_iron").withStyle(ChatFormatting.GRAY));
+		if (defaultType != 0) {
+			final String part = switch (defaultType) {
+				case 1 -> "start";
+				case 2 -> "middle";
+				case 3 -> "end";
+				case 4 -> "corner_1";
+				default -> "corner_2";
+			};
+			tooltip.add(Component.translatable("tooltip.msd.part_" + part).withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	@Override

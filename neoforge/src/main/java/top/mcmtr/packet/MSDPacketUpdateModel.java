@@ -4,10 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.mtr.packet.PacketHandler;
 import org.mtr.packet.PacketBufferReceiver;
 import org.mtr.packet.PacketBufferSender;
+import org.mtr.packet.PacketHandler;
 import top.mcmtr.block.BlockCatenaryWithModel;
+import top.mcmtr.init.MSDNeoForgeRuntime;
 
 public final class MSDPacketUpdateModel extends PacketHandler {
 
@@ -44,9 +45,13 @@ public final class MSDPacketUpdateModel extends PacketHandler {
 
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayer) {
+		final MSDNeoForgeRuntime runtime = MSDNeoForgeRuntime.getInstance();
+		if (runtime == null || !MSDNeoForgeRuntime.canEdit(serverPlayer, blockPos)) return;
 		final BlockEntity blockEntity = serverPlayer.level().getBlockEntity(blockPos);
-		if (blockEntity instanceof BlockCatenaryWithModel.BlockCatenaryWithModelEntity catenaryWithModelEntity) {
-			catenaryWithModelEntity.setTransform(offsetX, offsetY, offsetZ, 0, rotationY, 0);
+		if (blockEntity instanceof BlockCatenaryWithModel.BlockCatenaryWithModelEntity catenaryWithModelEntity
+				&& rotationY >= 0 && rotationY <= 360
+				&& runtime.resetOffset(serverPlayer.serverLevel(), blockPos, offsetX, offsetY, offsetZ)) {
+			catenaryWithModelEntity.setTransform(offsetX, offsetY, offsetZ, catenaryWithModelEntity.getRotationX(), rotationY, catenaryWithModelEntity.getRotationZ());
 		}
 	}
 }

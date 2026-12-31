@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "msd:electric_pole_top_both_side",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "is_long": "false"
+              }
+            }
+          ],
+          "name": "msd:electric_pole_top_both_side"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "msd:blocks/electric_pole_top_both_side"
+}

@@ -22,7 +22,7 @@ import top.mcmtr.item.CatenaryConnectorItem;
 public final class MSDProbeCatenaryCommand {
 
 	private static final SimpleCommandExceptionType PROBE_FAILED = new SimpleCommandExceptionType(Component.literal("MSD catenary probe command failed"));
-	private static final SimpleCommandExceptionType INVALID_NODE = new SimpleCommandExceptionType(Component.literal("MSD catenary probe requires old catenary nodes"));
+	private static final SimpleCommandExceptionType INVALID_NODE = new SimpleCommandExceptionType(Component.literal("MSD catenary probe requires catenary nodes"));
 	private static final SimpleCommandExceptionType INVALID_CONNECTED_VALUE = new SimpleCommandExceptionType(Component.literal("Expected connected value to be true/false or connected/disconnected"));
 	private static final SimpleCommandExceptionType INVALID_TYPE = new SimpleCommandExceptionType(Component.literal("Expected catenary type to be catenary/electric/rigid_soft"));
 
@@ -165,7 +165,7 @@ public final class MSDProbeCatenaryCommand {
 
 	private static BlockState getNodeState(ServerLevel level, BlockPos pos) throws CommandSyntaxException {
 		final BlockState state = level.getBlockState(pos);
-		if (!(state.getBlock() instanceof OldNodeBlock)) {
+		if (!(level.getBlockEntity(pos) instanceof top.mcmtr.block.CatenaryNode.Endpoint)) {
 			throw INVALID_NODE.create();
 		}
 		return state;

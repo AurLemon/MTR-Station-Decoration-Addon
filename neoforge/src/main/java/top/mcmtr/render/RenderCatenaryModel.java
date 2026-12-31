@@ -33,11 +33,16 @@ public class RenderCatenaryModel extends BlockEntityRendererExtension<BlockCaten
 				x,
 				y,
 				z);
+		final var preview = CatenaryRenderer.modelAt(blockEntity.getBlockPos());
 		storedMatrixTransformations.add(graphicsHolder -> {
-			graphicsHolder.translate(blockEntity.getOffsetX(), blockEntity.getOffsetY(), blockEntity.getOffsetZ());
+			if (preview == null) {
+				graphicsHolder.translate(blockEntity.getOffsetX(), blockEntity.getOffsetY(), blockEntity.getOffsetZ());
+			} else {
+				graphicsHolder.translate(preview.x(), preview.y(), preview.z());
+			}
 			graphicsHolder.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
 			graphicsHolder.mulPose(Axis.XP.rotationDegrees((float) blockEntity.getRotationX() + 180));
-			graphicsHolder.mulPose(Axis.YP.rotationDegrees((float) blockEntity.getRotationY()));
+			graphicsHolder.mulPose(Axis.YP.rotationDegrees((float) (preview == null ? blockEntity.getRotationY() : preview.rotation())));
 			graphicsHolder.mulPose(Axis.ZP.rotationDegrees((float) blockEntity.getRotationZ()));
 		});
 		CustomResourceLoader.getObjectById(blockEntity.getCatenaryModel().getModelId(), objectResource ->

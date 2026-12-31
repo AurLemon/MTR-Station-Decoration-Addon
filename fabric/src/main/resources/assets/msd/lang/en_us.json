@@ -1,4 +1,14 @@
 {
+  "block.msd.railing_stair_flat": "Iron Stair Railing",
+  "block.msd.railing_stair_flat_mirror": "Iron Stair Railing (Mirror)",
+  "block.msd.railing_stair_glass": "Glass Stair Railing",
+  "block.msd.railing_stair_glass_mirror": "Glass Stair Railing (Mirror)",
+  "block.msd.laptop": "Laptop",
+  "block.msd.ceiling_double": "Ceiling(No Light & Double models)",
+  "block.msd.ceiling_double_light": "Ceiling(Light & Double models)",
+  "item.msd.trans_catenary_connector": "Trans Catenary Connector",
+  "item.msd.trans_catenary_remover": "Trans Catenary Remover",
+  "item.msd.trans_electric_connector": "Trans Electric Connector",
   "itemGroup.msd.station": "Station Decoration",
   "itemGroup.msd.external": "Station External Decoration",
 

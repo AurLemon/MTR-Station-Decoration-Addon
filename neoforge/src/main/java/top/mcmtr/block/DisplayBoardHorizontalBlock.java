@@ -17,6 +17,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.mtr.block.IBlock;
+import top.mcmtr.item.ModelBlockItem;
 
 public class DisplayBoardHorizontalBlock extends Block {
 
@@ -35,7 +36,8 @@ public class DisplayBoardHorizontalBlock extends Block {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return defaultBlockState().setValue(FACING, context.getHorizontalDirection()).setValue(TYPE, 0);
+		return defaultBlockState().setValue(FACING, context.getHorizontalDirection())
+				.setValue(TYPE, ModelBlockItem.selectedModel(context.getItemInHand(), 0));
 	}
 
 	@Override

@@ -45,12 +45,14 @@ public class CustomTextScreen extends Screen {
 
 		final int panelWidth = Math.min(width - 40, 420);
 		final int startX = (width - panelWidth) / 2;
-		int y = 50;
+		int y = 40;
 
 		for (int i = 0; i < textFieldMessages.length; i++) {
-			final EditBox field = new EditBox(font, startX, y + 12, panelWidth, 20, Component.literal("message[" + i + "]"));
+			final int index = i;
+			final EditBox field = new EditBox(font, startX, y + 12, panelWidth, 20, Component.literal(Integer.toString(i + 1)));
 			field.setMaxLength(MAX_MESSAGE_LENGTH);
 			field.setValue(messages[i] == null ? "" : messages[i]);
+			field.setResponder(value -> messages[index] = value);
 			textFieldMessages[i] = field;
 			addRenderableWidget(field);
 			y += 36;
@@ -74,15 +76,9 @@ public class CustomTextScreen extends Screen {
 		renderBackground(guiGraphics, mouseX, mouseY, partialTick);
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-		final int panelWidth = Math.min(width - 40, 420);
-		final int startX = (width - panelWidth) / 2;
-		int y = 22;
-
-		guiGraphics.drawCenteredString(font, title, width / 2, y, 0xFFFFFF);
-		y += 18;
-		for (int i = 0; i < textFieldMessages.length; i++) {
-			guiGraphics.drawString(font, "message[" + i + "]", startX, y, 0xC0C0C0, false);
-			y += 36;
+		guiGraphics.drawCenteredString(font, title, width / 2, 20, 0xFFFFFF);
+		for (EditBox field : textFieldMessages) {
+			guiGraphics.drawString(font, field.getMessage(), field.getX(), field.getY() - 12, 0xC0C0C0, false);
 		}
 	}
 

@@ -137,6 +137,10 @@ public final class MSDBlockEntities {
 			register("yuuni_standing_sign_1", () -> BlockEntityType.Builder.of(
 					(pos, state) -> new AbstractStandingSignBlock.StandingSignBlockEntity(1, getYuuniStandingSign1Type(), pos, state),
 					MSDBlocks.YUUNI_STANDING_SIGN_1.get()).build(null));
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OldNodeBlock.OldNodeBlockEntity>> NEW_CATENARY_NODE =
+			register("new_catenary_node", () -> BlockEntityType.Builder.of(
+					(pos, state) -> new OldNodeBlock.OldNodeBlockEntity(getNewCatenaryNodeType(), pos, state),
+					MSDBlocks.NEW_CATENARY_NODE.get()).build(null));
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OldNodeBlock.OldNodeBlockEntity>> CATENARY_NODE =
 			register("catenary_node", () -> BlockEntityType.Builder.of(
 					(pos, state) -> new OldNodeBlock.OldNodeBlockEntity(getCatenaryNodeType(), pos, state),
@@ -285,6 +289,9 @@ public final class MSDBlockEntities {
 		return YUUNI_STANDING_SIGN_1.get();
 	}
 
+	private static BlockEntityType<OldNodeBlock.OldNodeBlockEntity> getNewCatenaryNodeType() {
+		return NEW_CATENARY_NODE.get();
+	}
 	private static BlockEntityType<OldNodeBlock.OldNodeBlockEntity> getCatenaryNodeType() {
 		return CATENARY_NODE.get();
 	}

@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -14,6 +13,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,20 +27,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.mtr.block.IBlock;
-import org.mtr.core.data.Position;
+import org.mtr.core.tool.Angle;
 import org.mtr.registry.RegistryServer;
 import top.mcmtr.core.data.RigidCatenary;
-import top.mcmtr.core.operation.MSDDeleteDataRequest;
 import top.mcmtr.init.MSDNeoForgeRuntime;
 import top.mcmtr.packet.MSDPacketOpenRigidCatenaryShapeScreen;
 import top.mcmtr.registry.MSDBlockEntities;
 
-public class RigidCatenaryNodeBlock extends Block implements EntityBlock {
+public class RigidCatenaryNodeBlock extends Block implements EntityBlock, CatenaryNode {
 
 	public static final BooleanProperty FACING = BooleanProperty.create("facing");
 	public static final BooleanProperty IS_22_5 = BooleanProperty.create("is_22_5");
 	public static final BooleanProperty IS_45 = BooleanProperty.create("is_45");
-	public static final BooleanProperty IS_CONNECTED = BooleanProperty.create("is_connected");
 
 	public RigidCatenaryNodeBlock(BlockBehaviour.Properties properties) {
 		super(properties);
@@ -51,13 +50,27 @@ public class RigidCatenaryNodeBlock extends Block implements EntityBlock {
 	}
 
 	@Override
+	protected BlockState rotate(BlockState state, Rotation rotation) {
+		return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90
+				? state.cycle(FACING) : state;
+	}
+
+	@Override
+	protected BlockState mirror(BlockState state, Mirror mirror) {
+		if (mirror == Mirror.NONE) return state;
+		// The node encodes an unoriented axis in eight 22.5-degree steps.
+		final int step = Math.floorMod(-Math.round(getAngle(state) / 22.5F), 8);
+		return state.setValue(FACING, step < 4).setValue(IS_45, (step & 2) != 0).setValue(IS_22_5, (step & 1) != 0);
+	}
+
+	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(FACING, IS_22_5, IS_45, IS_CONNECTED);
 	}
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		final int quadrant = Mth.floor((context.getRotation() + 22.5F) / 45.0F) & 7;
+		final int quadrant = Angle.getQuadrant(context.getRotation(), true) % 8;
 		return defaultBlockState()
 				.setValue(FACING, quadrant >= 4)
 				.setValue(IS_45, quadrant % 4 >= 2)
@@ -93,17 +106,9 @@ public class RigidCatenaryNodeBlock extends Block implements EntityBlock {
 	}
 
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.player.Player player) {
-		if (!level.isClientSide) {
-			if (level instanceof ServerLevel serverLevel) {
-				final MSDNeoForgeRuntime runtime = MSDNeoForgeRuntime.getInstance();
-				if (runtime != null) {
-					runtime.sendDelete(serverLevel, new MSDDeleteDataRequest().addCatenaryNodePosition(new Position(pos.getX(), pos.getY(), pos.getZ())));
-				}
-			}
-			level.setBlock(pos, state.setValue(IS_CONNECTED, false), 3);
-		}
-		return super.playerWillDestroy(level, pos, state, player);
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		CatenaryNode.onReplaced(state, level, pos, newState);
+		super.onRemove(state, level, pos, newState, movedByPiston);
 	}
 
 	@Override
@@ -127,7 +132,7 @@ public class RigidCatenaryNodeBlock extends Block implements EntityBlock {
 				return;
 			}
 
-			final RigidCatenary rigidCatenary = runtime.getRigidCatenary(serverLevel, pos);
+			final RigidCatenary rigidCatenary = runtime.getFacingRigidCatenary(serverPlayer, pos);
 			if (rigidCatenary != null) {
 				RegistryServer.sendPacketToClient(serverPlayer, new MSDPacketOpenRigidCatenaryShapeScreen(rigidCatenary));
 			}

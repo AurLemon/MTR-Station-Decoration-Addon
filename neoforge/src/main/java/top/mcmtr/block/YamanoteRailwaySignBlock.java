@@ -1,6 +1,7 @@
 package top.mcmtr.block;
 
 import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -91,7 +92,7 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (!level.isClientSide) {
+		if (!level.isClientSide && !isChainFormed(level, pos, state)) {
 			placeSignChain(level, pos, state);
 		}
 	}
@@ -123,9 +124,10 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		final Direction facing = state.getValue(FACING);
-		final BlockPos checkPos = findEndWithDirection(level, pos, facing, true);
+		final Direction dropDirection = facing == Direction.SOUTH || facing == Direction.WEST ? facing.getOpposite() : facing;
+		final BlockPos checkPos = findEndWithDirection(level, pos, dropDirection, false);
 		if (checkPos != null && !checkPos.equals(pos)) {
-			level.destroyBlock(checkPos, !player.isCreative(), player);
+			IBlock.playerWillDestroyCreative(level, player, checkPos);
 		}
 		return super.playerWillDestroy(level, pos, state, player);
 	}
@@ -162,8 +164,8 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 
 	@Override
 	public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, java.util.List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable("tooltip.mtr.railway_sign_length", length));
-		tooltip.add(Component.translatable(isOdd ? "tooltip.mtr.railway_sign_odd" : "tooltip.mtr.railway_sign_even"));
+		tooltip.add(Component.translatable("tooltip.mtr.railway_sign_length", length).withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.translatable(isOdd ? "tooltip.mtr.railway_sign_odd" : "tooltip.mtr.railway_sign_even").withStyle(ChatFormatting.GRAY));
 	}
 
 	@Override
@@ -209,13 +211,36 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 		return (length - (4 - getXStart() / 4)) / 2;
 	}
 
+	private boolean isChainFormed(Level level, BlockPos pos, BlockState state) {
+		if (this == MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get()) {
+			return true;
+		}
+		final Direction facing = state.getValue(FACING);
+		final BlockState endState = level.getBlockState(pos.relative(facing.getClockWise(), getMiddleLength() + 1));
+		if (!endState.is(this) || endState.getValue(FACING) != facing.getOpposite()) {
+			return false;
+		}
+		for (int i = 1; i <= getMiddleLength(); i++) {
+			final BlockState middleState = level.getBlockState(pos.relative(facing.getClockWise(), i));
+			if (!middleState.is(MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get()) || middleState.getValue(FACING) != facing) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private boolean shouldCreateChain(Level level, BlockPos pos, BlockState state) {
 		if (this == MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get()) {
 			return false;
 		}
 		final Direction facing = state.getValue(FACING);
-		return !(level.getBlockState(pos.relative(facing.getClockWise())).getBlock() instanceof YamanoteRailwaySignBlock)
-				&& !(level.getBlockState(pos.relative(facing.getCounterClockWise())).getBlock() instanceof YamanoteRailwaySignBlock);
+		final Direction chainDirection = facing.getClockWise();
+		for (int i = 1; i <= getMiddleLength() + 1; i++) {
+			if (!level.getBlockState(pos.relative(chainDirection, i)).canBeReplaced()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private void placeSignChain(Level level, BlockPos pos, BlockState state) {
@@ -229,6 +254,8 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 			for (int i = getMiddleLength(); i >= 1; i--) {
 				level.setBlock(pos.relative(facing.getClockWise(), i), MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get().defaultBlockState().setValue(FACING, facing), 3);
 			}
+			level.blockUpdated(pos, net.minecraft.world.level.block.Blocks.AIR);
+			state.updateNeighbourShapes(level, pos, 3);
 		} finally {
 			CHAIN_PLACEMENT_IN_PROGRESS.set(false);
 		}
@@ -324,20 +351,11 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 		@Override
 		protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
 			super.loadAdditional(tag, registries);
-			for (int i = 0; i < selectedIds.length; i++) {
-				selectedIds[i].clear();
-			}
-			if (tag.contains(KEY_SELECTED_IDS) && selectedIds.length > 0 && selectedIds[0].isEmpty()) {
-				final LongAVLTreeSet legacySelectedIds = new LongAVLTreeSet(tag.getLongArray(KEY_SELECTED_IDS));
-				for (int i = 0; i < selectedIds.length; i++) {
-					selectedIds[i].clear();
-					selectedIds[i].addAll(legacySelectedIds);
-				}
-			}
 			for (int i = 0; i < signIds.length; i++) {
-				if (tag.contains("selected_ids_" + i)) {
-					selectedIds[i].addAll(new LongAVLTreeSet(tag.getLongArray("selected_ids_" + i)));
-				}
+				selectedIds[i].clear();
+				// An explicitly empty slot must override the old shared selection too.
+				final String key = "selected_ids_" + i;
+				selectedIds[i].addAll(new LongAVLTreeSet(tag.getLongArray(tag.contains(key) ? key : KEY_SELECTED_IDS)));
 				if (tag.contains(KEY_SIGN_LENGTH + i)) {
 					final String signId = tag.getString(KEY_SIGN_LENGTH + i);
 					signIds[i] = signId.isEmpty() ? null : signId;

@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
-import net.minecraft.client.Minecraft;
+import net.neoforged.fml.loading.FMLPaths;
 import org.mtr.core.tool.Utilities;
 import org.mtr.libraries.com.google.gson.JsonObject;
 import org.slf4j.Logger;
@@ -53,28 +53,12 @@ public final class Config {
 		return electricCurvatureScale;
 	}
 
-	public static void setRigidCatenarySegmentLength(int value) {
-		rigidCatenarySegmentLength = clamp(value, 1, 4, DEFAULT_RIGID_CATENARY_SEGMENT_LENGTH);
-		writeToFile();
-	}
-
-	public static void setYuuniPIDSMaxViewDistance(int value) {
-		yuuniPIDSMaxViewDistance = value;
-		writeToFile();
-	}
-
-	public static void setYamanoteRailwaySignMaxViewDistance(int value) {
-		yamanoteRailwaySignMaxViewDistance = value;
-		writeToFile();
-	}
-
-	public static void setCustomTextSignMaxViewDistance(int value) {
-		customTextSignMaxViewDistance = value;
-		writeToFile();
-	}
-
-	public static void setElectricCurvatureScale(int value) {
-		electricCurvatureScale = value;
+	public static void save(int segmentLength, int pidsDistance, int signDistance, int textDistance, int curvature) {
+		rigidCatenarySegmentLength = clamp(segmentLength, 1, 4, DEFAULT_RIGID_CATENARY_SEGMENT_LENGTH);
+		yuuniPIDSMaxViewDistance = clamp(pidsDistance, 4, 256, DEFAULT_YUUNI_PIDS_MAX_VIEW_DISTANCE);
+		yamanoteRailwaySignMaxViewDistance = clamp(signDistance, 4, 256, DEFAULT_YAMANOTE_RAILWAY_SIGN_MAX_VIEW_DISTANCE);
+		customTextSignMaxViewDistance = clamp(textDistance, 4, 256, DEFAULT_CUSTOM_TEXT_SIGN_MAX_VIEW_DISTANCE);
+		electricCurvatureScale = clamp(curvature, 10, 800, DEFAULT_ELECTRIC_CURVATURE_SCALE);
 		writeToFile();
 	}
 
@@ -87,12 +71,14 @@ public final class Config {
 		try {
 			final JsonObject jsonConfig = Utilities.parseJson(String.join("", Files.readAllLines(configPath))).getAsJsonObject();
 			rigidCatenarySegmentLength = clamp(getInt(jsonConfig, SEGMENT_LENGTH, rigidCatenarySegmentLength), 1, 4, DEFAULT_RIGID_CATENARY_SEGMENT_LENGTH);
-			yuuniPIDSMaxViewDistance = getInt(jsonConfig, PIDS_MAX_VIEW_DISTANCE, yuuniPIDSMaxViewDistance);
-			yamanoteRailwaySignMaxViewDistance = getInt(jsonConfig, RAILWAY_SIGN_MAX_VIEW_DISTANCE, yamanoteRailwaySignMaxViewDistance);
-			customTextSignMaxViewDistance = getInt(jsonConfig, TEXT_SIGN_MAX_VIEW_DISTANCE, customTextSignMaxViewDistance);
-			electricCurvatureScale = getInt(jsonConfig, ELECTRIC_CURVATURE_SCALE, electricCurvatureScale);
-		} catch (Exception e) {
+			yuuniPIDSMaxViewDistance = clamp(getInt(jsonConfig, PIDS_MAX_VIEW_DISTANCE, yuuniPIDSMaxViewDistance), 4, 256, DEFAULT_YUUNI_PIDS_MAX_VIEW_DISTANCE);
+			yamanoteRailwaySignMaxViewDistance = clamp(getInt(jsonConfig, RAILWAY_SIGN_MAX_VIEW_DISTANCE, yamanoteRailwaySignMaxViewDistance), 4, 256, DEFAULT_YAMANOTE_RAILWAY_SIGN_MAX_VIEW_DISTANCE);
+			customTextSignMaxViewDistance = clamp(getInt(jsonConfig, TEXT_SIGN_MAX_VIEW_DISTANCE, customTextSignMaxViewDistance), 4, 256, DEFAULT_CUSTOM_TEXT_SIGN_MAX_VIEW_DISTANCE);
+			electricCurvatureScale = clamp(getInt(jsonConfig, ELECTRIC_CURVATURE_SCALE, electricCurvatureScale), 10, 800, DEFAULT_ELECTRIC_CURVATURE_SCALE);
+		} catch (java.nio.file.NoSuchFileException e) {
 			writeToFile();
+		} catch (Exception e) {
+			LOGGER.warn("Failed to read MSD config", e);
 		}
 	}
 
@@ -120,11 +106,7 @@ public final class Config {
 	}
 
 	private static Path getConfigPath() {
-		final Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft == null) {
-			return null;
-		}
-		return minecraft.gameDirectory.toPath().resolve("config").resolve("msd.json");
+		return FMLPaths.CONFIGDIR.get().resolve("msd.json");
 	}
 
 	private static int getInt(JsonObject jsonObject, String key, int fallback) {

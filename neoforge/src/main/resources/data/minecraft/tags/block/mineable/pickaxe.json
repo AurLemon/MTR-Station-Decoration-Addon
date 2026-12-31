@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "msd:laptop",
+    "msd:ceiling_double",
+    "msd:ceiling_double_light"
+  ]
+}

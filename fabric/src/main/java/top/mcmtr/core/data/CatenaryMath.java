@@ -31,7 +31,7 @@ public final class CatenaryMath {
         this.zEnd = positionEnd.getZ() + offsetEnd.getZ();
         this.catenaryType = catenaryType;
         this.count = getLength();
-        this.increment = count / Math.round(count / 2);
+        this.increment = count / Math.max(1, Math.round(count / 2));
         this.increment2 = increment - 0.5;
         this.sinX = getSin(zStart, zEnd, count);
         this.sinZ = getSin(xStart, xEnd, count);
@@ -39,7 +39,7 @@ public final class CatenaryMath {
 
     public void init() {
         if (!checkRun) {
-            for (double i = 0; i < count - 0.1; i += increment) {
+            for (double i = 0; i < count - Math.min(0.1, count / 2); i += increment) {
                 final VectorLocation cornerTemp = new VectorLocation(getPositionXZ(i, xStart, xEnd) + 0.5, getPositionY(i, yStart, yEnd), getPositionXZ(i, zStart, zEnd) + 0.5,
                         getPositionXZ(i + increment, xStart, xEnd) + 0.5, getPositionY(i + increment, yStart, yEnd), getPositionXZ(i + increment, zStart, zEnd) + 0.5, i);
                 corner.add(cornerTemp);

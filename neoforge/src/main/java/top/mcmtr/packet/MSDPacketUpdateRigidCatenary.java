@@ -8,7 +8,6 @@ import org.mtr.packet.PacketBufferReceiver;
 import org.mtr.packet.PacketBufferSender;
 import org.mtr.packet.PacketHandler;
 import top.mcmtr.core.data.RigidCatenary;
-import top.mcmtr.core.operation.MSDUpdateDataRequest;
 import top.mcmtr.init.MSDNeoForgeRuntime;
 
 public final class MSDPacketUpdateRigidCatenary extends PacketHandler {
@@ -36,6 +35,7 @@ public final class MSDPacketUpdateRigidCatenary extends PacketHandler {
 		}
 
 		final RigidCatenary rigidCatenary = new RigidCatenary(new JsonReader(Utilities.parseJson(content)));
-		runtime.sendUpdate(serverPlayer.serverLevel(), new MSDUpdateDataRequest(runtime.newClientData()).addRigidCatenary(rigidCatenary));
+		runtime.updateShape(serverPlayer, rigidCatenary.getHexId(), rigidCatenary.rigidCatenaryMath.getShape(),
+				rigidCatenary.rigidCatenaryMath.getVerticalRadius());
 	}
 }
