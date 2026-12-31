@@ -9,6 +9,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v3
+      - name: Setup JDK 8 for buildSrc
+        id: buildsrc_java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '8'
+          distribution: 'zulu'
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
@@ -17,7 +23,7 @@ jobs:
       - name: Make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: Build NeoForge 1.21.1
-        run: ./gradlew :neoforge:build -Pminecraft_version=1.21.1 --no-daemon
+        run: ./gradlew :neoforge:build -Pminecraft_version=1.21.1 "-Porg.gradle.java.installations.paths=${{ steps.buildsrc_java.outputs.path }}" --no-daemon
       - name: Upload NeoForge 1.21.1 artifact
         uses: actions/upload-artifact@v4
         with:
