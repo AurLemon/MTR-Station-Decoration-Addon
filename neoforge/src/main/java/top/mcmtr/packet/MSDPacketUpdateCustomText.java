@@ -7,18 +7,27 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.mtr.packet.PacketHandler;
 import org.mtr.packet.PacketBufferReceiver;
 import org.mtr.packet.PacketBufferSender;
+import top.mcmtr.init.MSDNeoForgeRuntime;
 import top.mcmtr.block.AbstractStandingSignBlock;
 
 public final class MSDPacketUpdateCustomText extends PacketHandler {
+
+	public static final int MAX_MESSAGE_LENGTH = 2048;
+
+	static int checkedRows(int rows) {
+		if (rows != 1 && rows != 3) throw new IllegalArgumentException("Invalid standing sign size");
+		return rows;
+	}
 
 	private final BlockPos blockPos;
 	private final String[] messages;
 
 	public MSDPacketUpdateCustomText(PacketBufferReceiver packetBufferReceiver) {
 		blockPos = BlockPos.of(packetBufferReceiver.readLong());
-		messages = new String[packetBufferReceiver.readInt()];
+		messages = new String[checkedRows(packetBufferReceiver.readInt())];
 		for (int i = 0; i < messages.length; i++) {
 			messages[i] = packetBufferReceiver.readString();
+			if (messages[i].length() > MAX_MESSAGE_LENGTH) throw new IllegalArgumentException("Standing sign text too long");
 		}
 	}
 
@@ -38,8 +47,9 @@ public final class MSDPacketUpdateCustomText extends PacketHandler {
 
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayer) {
+		if (!MSDNeoForgeRuntime.canEditWithBrush(serverPlayer, blockPos)) return;
 		final BlockEntity blockEntity = serverPlayer.level().getBlockEntity(blockPos);
-		if (blockEntity instanceof AbstractStandingSignBlock.StandingSignBlockEntity standingSignBlockEntity) {
+		if (blockEntity instanceof AbstractStandingSignBlock.StandingSignBlockEntity standingSignBlockEntity && standingSignBlockEntity.messageCount() == messages.length) {
 			standingSignBlockEntity.setMessages(messages);
 		}
 	}

@@ -12,7 +12,7 @@ public final class MSDPacketOpenCustomScreen extends PacketHandler {
 
 	public MSDPacketOpenCustomScreen(PacketBufferReceiver packetBufferReceiver) {
 		blockPos = BlockPos.of(packetBufferReceiver.readLong());
-		maxArrivals = packetBufferReceiver.readInt();
+		maxArrivals = MSDPacketUpdateCustomText.checkedRows(packetBufferReceiver.readInt());
 	}
 
 	public MSDPacketOpenCustomScreen(BlockPos blockPos, int maxArrivals) {

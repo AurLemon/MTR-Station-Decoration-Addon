@@ -118,6 +118,10 @@ public abstract class AbstractStandingSignBlock extends Block implements EntityB
 			this.messages = new String[maxMessages];
 		}
 
+		public int messageCount() {
+			return messages.length;
+		}
+
 		public void setMessages(String[] messages) {
 			System.arraycopy(messages, 0, this.messages, 0, Math.min(messages.length, this.messages.length));
 			setChanged();

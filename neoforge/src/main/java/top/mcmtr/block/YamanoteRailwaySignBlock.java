@@ -92,7 +92,7 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (!level.isClientSide && !isChainFormed(level, pos, state)) {
+		if (!level.isClientSide && !isChainFormed(level, pos, state) && shouldCreateChain(level, pos, state)) {
 			placeSignChain(level, pos, state);
 		}
 	}
@@ -275,20 +275,25 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 	}
 
 	private BlockPos findEndWithDirection(LevelReader level, BlockPos startPos, Direction direction, boolean allowOpposite) {
-		int offset = 0;
-		while (true) {
-			final BlockPos checkPos = startPos.relative(direction.getCounterClockWise(), offset);
-			final BlockState checkState = level.getBlockState(checkPos);
-			if (checkState.getBlock() instanceof YamanoteRailwaySignBlock) {
-				final Direction facing = checkState.getValue(FACING);
-				if (!checkState.is(MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get()) && (facing == direction || allowOpposite && facing == direction.getOpposite())) {
-					return checkPos;
+		// The longest registered sign (7) has three middle pieces and two ends.
+		for (int offset = 0; offset <= 4; offset++) {
+			BlockPos checkPos = startPos.relative(direction.getCounterClockWise(), offset);
+			if (!level.hasChunkAt(checkPos)) return null;
+			BlockState checkState = level.getBlockState(checkPos);
+			if (!(checkState.getBlock() instanceof YamanoteRailwaySignBlock sign)) return null;
+			Direction facing = checkState.getValue(FACING);
+			if (facing.getAxis() != direction.getAxis()) return null;
+			if (checkState.is(MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get())) continue;
+			if (facing == direction || allowOpposite && facing == direction.getOpposite()) {
+				if (offset == 0) return checkPos;
+				if (this == MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get()) {
+					return offset <= sign.getMiddleLength() ? checkPos : null;
 				}
-			} else {
-				return null;
+				return sign == this && offset == getMiddleLength() + 1 ? checkPos : null;
 			}
-			offset++;
+			if (offset != 0) return null;
 		}
+		return null;
 	}
 
 	public static class YamanoteRailwaySignBlockEntity extends BlockEntity {

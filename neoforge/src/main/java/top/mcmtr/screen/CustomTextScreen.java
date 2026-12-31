@@ -15,7 +15,7 @@ import top.mcmtr.render.RenderCalibrationKey;
 
 public class CustomTextScreen extends Screen {
 
-	private static final int MAX_MESSAGE_LENGTH = 2048;
+	private static final int MAX_MESSAGE_LENGTH = MSDPacketUpdateCustomText.MAX_MESSAGE_LENGTH;
 
 	private final BlockPos blockPos;
 	private final Screen previousScreen;

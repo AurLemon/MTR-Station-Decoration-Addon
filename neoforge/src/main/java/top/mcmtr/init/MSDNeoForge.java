@@ -37,10 +37,12 @@ public class MSDNeoForge {
 		MSDCreativeTabs.register(modEventBus);
 		new MSDNeoForgeRuntime();
 		modEventBus.addListener(top.mcmtr.packet.CatenaryDelta::register);
-		NeoForge.EVENT_BUS.addListener(MSDProbeBlockEntityCommand::register);
-		NeoForge.EVENT_BUS.addListener(MSDProbeCatenaryCommand::register);
-		NeoForge.EVENT_BUS.addListener(MSDProbeCustomTextCommand::register);
-		NeoForge.EVENT_BUS.addListener(MSDProbeRigidCommand::register);
+		if (!net.neoforged.fml.loading.FMLEnvironment.production && Boolean.getBoolean("msd.enableProbes")) {
+			NeoForge.EVENT_BUS.addListener(MSDProbeBlockEntityCommand::register);
+			NeoForge.EVENT_BUS.addListener(MSDProbeCatenaryCommand::register);
+			NeoForge.EVENT_BUS.addListener(MSDProbeCustomTextCommand::register);
+			NeoForge.EVENT_BUS.addListener(MSDProbeRigidCommand::register);
+		}
 		RegistryServer.registerPacket(MSDPacketOpenBlockEntityScreen.class, MSDPacketOpenBlockEntityScreen::new);
 		RegistryServer.registerPacket(MSDPacketOpenCatenaryScreen.class, MSDPacketOpenCatenaryScreen::new);
 		RegistryServer.registerPacket(MSDPacketOpenCatenaryWithModelScreen.class, MSDPacketOpenCatenaryWithModelScreen::new);

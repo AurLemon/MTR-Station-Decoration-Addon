@@ -384,8 +384,12 @@ public final class MSDNeoForgeRuntime {
 		if (wire == null || radius > wire.rigidCatenaryMath.getMaxVerticalRadius()) return false;
 		final var endpoints = new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArraySet<Position>();
 		wire.writePositions(endpoints);
-		if (endpoints.stream().noneMatch(position -> canEdit(player, blockPos(position)))) return false;
+		if (endpoints.stream().noneMatch(position -> canEditWithBrush(player, blockPos(position)))) return false;
 		return sendUpdate(level, new MSDUpdateDataRequest(data).addRigidCatenary(RigidCatenary.copy(wire, shape, radius)));
+	}
+
+	public static boolean canEditWithBrush(ServerPlayer player, BlockPos pos) {
+		return player.isHolding(org.mtr.registry.Items.BRUSH.get()) && canEdit(player, pos);
 	}
 
 	public static boolean canEdit(ServerPlayer player, BlockPos pos) {

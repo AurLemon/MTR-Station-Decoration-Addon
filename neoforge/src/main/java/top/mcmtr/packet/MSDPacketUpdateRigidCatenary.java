@@ -30,11 +30,16 @@ public final class MSDPacketUpdateRigidCatenary extends PacketHandler {
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayer) {
 		final MSDNeoForgeRuntime runtime = MSDNeoForgeRuntime.getInstance();
-		if (runtime == null) {
+		if (runtime == null || !serverPlayer.mayBuild() || !serverPlayer.isHolding(org.mtr.registry.Items.BRUSH.get())) {
 			return;
 		}
 
-		final RigidCatenary rigidCatenary = new RigidCatenary(new JsonReader(Utilities.parseJson(content)));
+		final RigidCatenary rigidCatenary;
+		try {
+			rigidCatenary = new RigidCatenary(new JsonReader(Utilities.parseJson(content)));
+		} catch (RuntimeException invalidData) {
+			return;
+		}
 		runtime.updateShape(serverPlayer, rigidCatenary.getHexId(), rigidCatenary.rigidCatenaryMath.getShape(),
 				rigidCatenary.rigidCatenaryMath.getVerticalRadius());
 	}

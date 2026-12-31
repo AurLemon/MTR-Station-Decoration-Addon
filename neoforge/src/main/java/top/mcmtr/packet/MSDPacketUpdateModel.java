@@ -46,7 +46,8 @@ public final class MSDPacketUpdateModel extends PacketHandler {
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayer) {
 		final MSDNeoForgeRuntime runtime = MSDNeoForgeRuntime.getInstance();
-		if (runtime == null || !MSDNeoForgeRuntime.canEdit(serverPlayer, blockPos)) return;
+		if (runtime == null || !MSDNeoForgeRuntime.canEditWithBrush(serverPlayer, blockPos)) return;
+		if (!(rotationY >= 0 && rotationY <= 360)) return;
 		final BlockEntity blockEntity = serverPlayer.level().getBlockEntity(blockPos);
 		if (blockEntity instanceof BlockCatenaryWithModel.BlockCatenaryWithModelEntity catenaryWithModelEntity
 				&& rotationY >= 0 && rotationY <= 360
