@@ -2,14 +2,9 @@ package top.mcmtr.init;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 import org.mtr.registry.RegistryServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import top.mcmtr.command.MSDProbeBlockEntityCommand;
-import top.mcmtr.command.MSDProbeCatenaryCommand;
-import top.mcmtr.command.MSDProbeCustomTextCommand;
-import top.mcmtr.command.MSDProbeRigidCommand;
 import top.mcmtr.packet.MSDPacketOpenBlockEntityScreen;
 import top.mcmtr.packet.MSDPacketOpenCatenaryScreen;
 import top.mcmtr.packet.MSDPacketOpenCatenaryWithModelScreen;
@@ -37,12 +32,6 @@ public class MSDNeoForge {
 		MSDCreativeTabs.register(modEventBus);
 		new MSDNeoForgeRuntime();
 		modEventBus.addListener(top.mcmtr.packet.CatenaryDelta::register);
-		if (!net.neoforged.fml.loading.FMLEnvironment.production && Boolean.getBoolean("msd.enableProbes")) {
-			NeoForge.EVENT_BUS.addListener(MSDProbeBlockEntityCommand::register);
-			NeoForge.EVENT_BUS.addListener(MSDProbeCatenaryCommand::register);
-			NeoForge.EVENT_BUS.addListener(MSDProbeCustomTextCommand::register);
-			NeoForge.EVENT_BUS.addListener(MSDProbeRigidCommand::register);
-		}
 		RegistryServer.registerPacket(MSDPacketOpenBlockEntityScreen.class, MSDPacketOpenBlockEntityScreen::new);
 		RegistryServer.registerPacket(MSDPacketOpenCatenaryScreen.class, MSDPacketOpenCatenaryScreen::new);
 		RegistryServer.registerPacket(MSDPacketOpenCatenaryWithModelScreen.class, MSDPacketOpenCatenaryWithModelScreen::new);

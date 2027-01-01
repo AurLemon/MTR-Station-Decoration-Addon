@@ -16,6 +16,14 @@ JDK 21，NeoForge 1.21.1，编译基线为官方 MTR 4.1.0-beta.2。buildSrc 还
 bash gradlew -Pminecraft_version=1.21.1 :neoforge:assemble
 ```
 
+## 1.4.5 Compat 3（2027-01-01）
+
+Minecraft 1.21.1 / NeoForge 21.1.234 / MTR 4.1.0。双端替换旧版，勿重复安装。
+
+移除到站屏、山手线标牌和站牌的校准页、专用注入、配置读写与构建预设。保留正常编辑、双面文字和原有深度偏移。四个探针仅供开发环境，正式 JAR 不再包含探针和注册类。
+
+Mac 隔离联机验证可加载并进入旧站区，未逐一复测标牌编辑。
+
 ## 1.4.5 Compat 2（2027-01-01）
 
 Minecraft 1.21.1 / NeoForge 21.1.234 / MTR 4.1.0。构建依赖锁定 4.1.0-beta.2。维护版本在上游版本后追加 `-compat-2`，Release 附件另标 MC 与 MTR 版本。双端同时替换旧文件，避免同时加载两份。

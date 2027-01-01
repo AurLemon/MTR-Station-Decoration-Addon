@@ -32,14 +32,13 @@ public class RenderYamanoteRailwaySign extends BlockEntityRendererExtension<Yama
 		}
 
 		final Direction facing = blockEntity.getBlockState().getValue(YamanoteRailwaySignBlock.FACING);
-		final YamanoteRenderCalibration.Transform calibration = YamanoteRenderCalibration.get(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState()));
 		poseStack.pushPose();
-		poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + calibration.yaw()));
+		poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
 		poseStack.mulPose(Axis.ZP.rotationDegrees(180));
 		poseStack.translate(
-				signBlock.getXStart() / 16F - 0.5F + calibration.x(),
-				-0.53125F + calibration.y(),
-				-0.06562500004656613F + calibration.z());
+				signBlock.getXStart() / 16F - 0.5F,
+				-0.53125F,
+				-0.06562500004656613F);
 		SignResource.render(
 				poseStack,
 				bufferSource,

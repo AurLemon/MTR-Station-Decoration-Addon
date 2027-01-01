@@ -73,11 +73,8 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 			int packedLight,
 			int packedOverlay) {
 		final Direction facing = IBlock.getStatePropertySafe(blockEntity.getBlockState(), AbstractStandingSignBlock.FACING);
-		final StandingSignRenderTuning tuning = StandingSignRenderCalibration.resolve(RenderCalibrationKey.fromBlockState(blockEntity.getBlockState()));
-		renderSide(blockEntity, poseStack, bufferSource, facing, false, tuning);
-		if (tuning.renderBackText()) {
-			renderSide(blockEntity, poseStack, bufferSource, facing, true, tuning);
-		}
+		renderSide(blockEntity, poseStack, bufferSource, facing, false);
+		renderSide(blockEntity, poseStack, bufferSource, facing, true);
 	}
 
 	private void renderSide(
@@ -85,8 +82,7 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 			PoseStack poseStack,
 			MultiBufferSource bufferSource,
 			Direction facing,
-			boolean backSide,
-			StandingSignRenderTuning tuning) {
+			boolean backSide) {
 		final Direction renderFacing = backSide ? facing.getOpposite() : facing;
 		for (int i = 0; i < maxMessages; i++) {
 			final String[] splitText = blockEntity.getMessage(i).split("\\|");
@@ -99,12 +95,12 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 			if (backSide) {
 				poseStack.translate(facing.getStepX(), facing.getStepY(), facing.getStepZ());
 			}
-			poseStack.mulPose(Axis.YP.rotationDegrees(tuning.yawCorrectionDegrees() + (rotate90 ? 90 : 0) - renderFacing.toYRot()));
+			poseStack.mulPose(Axis.YP.rotationDegrees((rotate90 ? 90 : 0) - renderFacing.toYRot()));
 			poseStack.mulPose(Axis.ZP.rotationDegrees(180));
 			poseStack.translate(
-					(backSide ? (13 - startX) : (startX - 8)) / 16F + tuning.translateX(),
-					-startY / 16F + i * maxHeight / maxMessages / 16F + tuning.translateY(),
-					(startZ - 8) / 16F + (backSide ? tuning.backDepthNudge() : tuning.frontDepthNudge()) + tuning.translateZ());
+					(backSide ? (13 - startX) : (startX - 8)) / 16F,
+					-startY / 16F + i * maxHeight / maxMessages / 16F,
+					(startZ - 8) / 16F - 0.00625F);
 			renderText(poseStack, bufferSource, bigText, colors[i], maxWidth * bigScale / 16F, 0, bigScale, backSide);
 			if (smallText != null) {
 				renderText(poseStack, bufferSource, smallText, colors[i], maxWidth * smallScale / 16F, 8 / bigScale + rowSpacing, smallScale, backSide);

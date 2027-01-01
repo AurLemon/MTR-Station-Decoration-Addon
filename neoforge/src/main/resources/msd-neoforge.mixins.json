@@ -9,11 +9,7 @@
 		"PacketUpdateRailwaySignConfigMixin"
 	],
 	"client": [
-		"PIDSConfigScreenMixin",
-		"RailwaySignScreenAccessor",
-		"RenderPIDSMixin",
-		"RenderRailsMixin",
-		"WindowBaseMixin"
+		"RenderRailsMixin"
 	],
 	"server": [],
 	"injectors": {
