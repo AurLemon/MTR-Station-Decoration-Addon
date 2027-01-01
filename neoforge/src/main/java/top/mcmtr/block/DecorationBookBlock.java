@@ -21,7 +21,12 @@ public class DecorationBookBlock extends AbstractChangeModelBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return IBlock.getVoxelShapeByDirection(0, 0, 0, 16, 3, 16, state.getValue(FACING));
+		if (state.getValue(TYPE) == 0) {
+			return IBlock.getVoxelShapeByDirection(0.7, 0, 1.7, 15.25, 0.5, 14.65, state.getValue(FACING));
+		}
+		return Shapes.or(
+				IBlock.getVoxelShapeByDirection(2.55, 0, -0.46, 15.5, 0.5, 14.1, state.getValue(FACING)),
+				IBlock.getVoxelShapeByDirection(10.95, 0.2, 4, 16, 11.5, 13, state.getValue(FACING)));
 	}
 
 	@Override

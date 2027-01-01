@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "msd:block/surveillance_cameras"},
   "overrides": [
     {
       "predicate": {

@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "mtr:item/ceiling_light"},
   "overrides": [
     {
       "predicate": {

@@ -2,6 +2,7 @@
 	"credit": "Designed By Santorsia, Made with Blockbench ",
 	"texture_size": [64, 64],
 	"textures": {
+		"particle": "#4",
 		"4": "msd:block/yuuni_pids"
 	},
 	"elements": [

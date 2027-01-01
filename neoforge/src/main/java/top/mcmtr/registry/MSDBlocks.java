@@ -156,9 +156,9 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> YUUNI_STANDING_SIGN_POLE =
 			register("yuuni_standing_sign_pole", () -> new StandingSignPoleBlock(baseProperties()));
 	public static final DeferredBlock<Block> SURVEILLANCE_CAMERAS =
-			register("surveillance_cameras", () -> new SurveillanceCamerasBlock(baseProperties().lightLevel(state -> 5)));
+			register("surveillance_cameras", () -> new SurveillanceCamerasBlock(baseProperties().lightLevel(state -> 5), false));
 	public static final DeferredBlock<Block> SURVEILLANCE_CAMERAS_WALL =
-			register("surveillance_cameras_wall", () -> new SurveillanceCamerasBlock(baseProperties().lightLevel(state -> 5)));
+			register("surveillance_cameras_wall", () -> new SurveillanceCamerasBlock(baseProperties().lightLevel(state -> 5), true));
 	public static final DeferredBlock<Block> HALL_SEAT_MIDDLE =
 			register("hall_seat_middle", () -> new HallSeatBlock(movableProperties()));
 	public static final DeferredBlock<Block> HALL_SEAT_SIDE =

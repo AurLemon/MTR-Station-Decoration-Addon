@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.mtr.block.IBlock;
 
 public class DecorationPCBlock extends AbstractChangeModelBlock {
 
@@ -21,7 +20,7 @@ public class DecorationPCBlock extends AbstractChangeModelBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return IBlock.getVoxelShapeByDirection(0, 0, 0, 16, 16, 16, state.getValue(FACING));
+		return LegacyLaptopBlock.laptopShape(state.getValue(FACING));
 	}
 
 	@Override

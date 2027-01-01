@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "msd:block/board_vertically"},
   "overrides": [
     {
       "predicate": {

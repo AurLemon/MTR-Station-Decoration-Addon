@@ -49,6 +49,10 @@ public final class LegacyLaptopBlock extends Block {
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		final Direction facing = state.getValue(FACING).getAxis().isHorizontal() ? state.getValue(FACING) : Direction.NORTH;
+		return laptopShape(facing);
+	}
+
+	static VoxelShape laptopShape(Direction facing) {
 		return Shapes.or(IBlock.getVoxelShapeByDirection(1, 0, 2.65, 15, 1, 14, facing),
 				IBlock.getVoxelShapeByDirection(1, 1, 2.65, 15, 10.775, 3.85, facing));
 	}

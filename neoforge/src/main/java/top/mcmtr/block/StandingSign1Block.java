@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.mtr.block.IBlock;
 
@@ -18,6 +19,8 @@ public class StandingSign1Block extends AbstractStandingSignBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return IBlock.getVoxelShapeByDirection(7.6, 4.5, -1, 8.4, 10.5, 17, state.getValue(FACING));
+		return Shapes.or(
+				IBlock.getVoxelShapeByDirection(7.6, 4.5, -1, 8.4, 10.5, 17, state.getValue(FACING)),
+				box(7.07, 0, 7.07, 8.93, 4.5, 8.93));
 	}
 }

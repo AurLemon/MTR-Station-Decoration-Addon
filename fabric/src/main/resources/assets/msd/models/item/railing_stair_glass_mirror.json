@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "msd:block/railing_stair_glass"},
   "overrides": [
     {
       "predicate": {

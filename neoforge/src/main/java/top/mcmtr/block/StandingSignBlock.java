@@ -18,6 +18,6 @@ public class StandingSignBlock extends AbstractStandingSignBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return IBlock.getVoxelShapeByDirection(6.9, 1, 0, 9.1, 16, 11, state.getValue(FACING));
+		return IBlock.getVoxelShapeByDirection(6.9, 1.24, -7, 9.1, 15.75, 11, state.getValue(FACING));
 	}
 }

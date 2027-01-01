@@ -14,9 +14,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.mtr.block.IBlock;
 import top.mcmtr.item.ModelBlockItem;
 
 public class DisplayBoardVerticalBlock extends Block {
@@ -52,9 +50,6 @@ public class DisplayBoardVerticalBlock extends Block {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		final Direction facing = state.getValue(FACING);
-		final VoxelShape shape1 = IBlock.getVoxelShapeByDirection(3, 0, 4, 13, 8, 12, facing);
-		final VoxelShape shape2 = IBlock.getVoxelShapeByDirection(3, 8, 4, 13, 16, 10, facing);
-		return Shapes.or(shape1, shape2);
+		return DisplayBoardHorizontalBlock.boardShape(state.getValue(FACING), true);
 	}
 }

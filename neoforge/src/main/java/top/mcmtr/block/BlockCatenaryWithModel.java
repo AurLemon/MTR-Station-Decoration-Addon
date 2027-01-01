@@ -95,7 +95,8 @@ public class BlockCatenaryWithModel extends Block implements EntityBlock, Catena
 
 	@Override
 	protected RenderShape getRenderShape(BlockState state) {
-		return RenderShape.INVISIBLE;
+		// The block entity draws the rack. Its empty baked model only supplies terrain particles.
+		return RenderShape.MODEL;
 	}
 
 	@Override

@@ -7,8 +7,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.mtr.block.IBlock;
 
 public class StandingSignPoleBlock extends AbstractChangeModelBlock {
 
@@ -20,7 +20,8 @@ public class StandingSignPoleBlock extends AbstractChangeModelBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return IBlock.getVoxelShapeByDirection(7.375, 0, 7.375, 8.625, 16, 8.625, state.getValue(FACING));
+		final VoxelShape shaft = box(7.07, 0, 7.07, 8.93, 16, 8.93);
+		return state.getValue(TYPE) == 0 ? shaft : Shapes.or(shaft, box(6.73, 16, 6.73, 9.26, 19.5, 9.26));
 	}
 
 	@Override

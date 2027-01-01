@@ -41,11 +41,15 @@ public class YuuniPIDSBlock extends HorizontalPIDSBlock {
 		final VoxelShape shape1;
 		final VoxelShape shape2;
 		if (maxArrivals == 1) {
-			shape1 = IBlock.getVoxelShapeByDirection(5.75, 4.95, 0, 10.25, 9.6, 13.7, state.getValue(BlockStateProperties.HORIZONTAL_FACING));
-			shape2 = IBlock.getVoxelShapeByDirection(7.75, 9.6, 8.5, 8.25, 13, 9, state.getValue(BlockStateProperties.HORIZONTAL_FACING));
+			shape1 = IBlock.getVoxelShapeByDirection(5.75, 4.18, 0, 10.25, 9.6, 13.7, state.getValue(BlockStateProperties.HORIZONTAL_FACING));
+			shape2 = Shapes.or(
+					IBlock.getVoxelShapeByDirection(7.75, 9.6, 8.5, 8.25, 13, 9, state.getValue(BlockStateProperties.HORIZONTAL_FACING)),
+					IBlock.getVoxelShapeByDirection(7.5, 13, 8.25, 8.5, 16, 9.25, state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
 		} else {
 			shape1 = IBlock.getVoxelShapeByDirection(5.75, 0.3, 0, 10.25, 11.6, 15.7, state.getValue(BlockStateProperties.HORIZONTAL_FACING));
-			shape2 = IBlock.getVoxelShapeByDirection(7.75, 11.6, 10.5, 8.25, 16, 11, state.getValue(BlockStateProperties.HORIZONTAL_FACING));
+			shape2 = Shapes.or(
+					IBlock.getVoxelShapeByDirection(7.75, 11.6, 10.5, 8.25, 16, 11, state.getValue(BlockStateProperties.HORIZONTAL_FACING)),
+					IBlock.getVoxelShapeByDirection(7.85, 12.9, 0, 8.15, 13.2, 10.5, state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
 		}
 		return Shapes.or(shape1, shape2);
 	}
