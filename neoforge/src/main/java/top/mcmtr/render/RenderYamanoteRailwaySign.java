@@ -1,5 +1,6 @@
 package top.mcmtr.render;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -49,6 +50,15 @@ public class RenderYamanoteRailwaySign extends BlockEntityRendererExtension<Yama
 				0.003125F,
 				false);
 		poseStack.popPose();
+	}
+
+	@Override
+	public AABB getRenderBoundingBox(YamanoteRailwaySignBlock.YamanoteRailwaySignBlockEntity entity) {
+		AABB box = new AABB(entity.getBlockPos());
+		if (!(entity.getBlockState().getBlock() instanceof YamanoteRailwaySignBlock sign)) return box;
+		Direction along = entity.getBlockState().getValue(YamanoteRailwaySignBlock.FACING).getClockWise();
+		int distance = sign.getMiddleLength() + 1;
+		return box.expandTowards(along.getStepX() * distance, 0, along.getStepZ() * distance);
 	}
 
 	@Override

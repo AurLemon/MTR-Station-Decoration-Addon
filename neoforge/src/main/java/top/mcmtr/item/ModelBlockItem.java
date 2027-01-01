@@ -14,6 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import top.mcmtr.block.RailingStairBlock;
 
 public final class ModelBlockItem extends BlockItem {
 
@@ -21,13 +22,19 @@ public final class ModelBlockItem extends BlockItem {
 	private final int modelCount;
 
 	public ModelBlockItem(Block block, int modelCount) {
-		// Preserve existing Oxygen stacks. The selected model belongs to the whole stack.
-		super(block, new Properties());
+		super(block, new Properties().stacksTo(1));
 		this.modelCount = modelCount;
 	}
 
+	@Override
+	public int getMaxStackSize(ItemStack stack) {
+		// An old Oxygen stack may contain multiple pieces. Accept its count without allowing more.
+		return Math.max(stack.getCount(), stack.getOrDefault(DataComponents.MAX_STACK_SIZE, 1));
+	}
+
 	public int getModelCount() {
-		return modelCount;
+		// Upstream ItemHold offers six railing previews, but the installed railing has five stick steps.
+		return getBlock() instanceof RailingStairBlock ? 5 : modelCount;
 	}
 
 	public static int selectedModel(ItemStack stack, int fallback) {
@@ -41,22 +48,12 @@ public final class ModelBlockItem extends BlockItem {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		final ItemStack stack = player.getItemInHand(hand);
-		if (modelCount <= 1) {
-			return InteractionResultHolder.pass(stack);
-		}
 		if (!level.isClientSide) {
-			final int next = (selectedModel(stack, 0) + 1) % modelCount;
 			final CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-			if (next == 0) {
-				tag.remove(HOLD);
-			} else {
-				tag.putInt(HOLD, next);
-			}
-			if (tag.isEmpty()) {
-				stack.remove(DataComponents.CUSTOM_DATA);
-			} else {
-				stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-			}
+			// ItemHold distinguishes a never-used stack from one explicitly switched to zero.
+			final int next = tag.contains(HOLD) ? (selectedModel(stack, 0) + 1) % modelCount : 0;
+			tag.putInt(HOLD, next);
+			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		}
 		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
 	}
@@ -64,6 +61,6 @@ public final class ModelBlockItem extends BlockItem {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
 		super.appendHoverText(stack, context, tooltip, flag);
-		tooltip.add(Component.translatable("tooltip.msd.model_count", modelCount).withStyle(ChatFormatting.GOLD));
+		tooltip.add(Component.translatable("tooltip.msd.model_count", getModelCount()).withStyle(ChatFormatting.GOLD));
 	}
 }

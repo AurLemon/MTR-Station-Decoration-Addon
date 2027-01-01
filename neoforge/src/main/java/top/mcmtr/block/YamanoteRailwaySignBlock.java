@@ -75,6 +75,10 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		final Direction facing = context.getHorizontalDirection();
+		for (int i = 1; i <= getMiddleLength() + 1; i++) {
+			BlockPos target = context.getClickedPos().relative(facing.getClockWise(), i);
+			if (!MultiblockPlacement.canPlace(context, target)) return null;
+		}
 		return IBlock.isReplaceable(context, facing.getClockWise(), getMiddleLength() + 2)
 				? defaultBlockState().setValue(FACING, facing)
 				: null;
@@ -211,6 +215,25 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 		return (length - (4 - getXStart() / 4)) / 2;
 	}
 
+	public boolean canEdit(ServerPlayer player, BlockPos pos, BlockState state) {
+		final Level level = player.serverLevel();
+		if (!player.mayBuild() || !player.isHolding(org.mtr.registry.Items.BRUSH.get())) return false;
+		boolean reachable = false;
+		// Either face can be opened from a middle piece. Walk only this sign's span.
+		final Direction facing = state.getValue(FACING);
+		for (int i = 0; i <= getMiddleLength() + 1; i++) {
+			BlockPos part = pos.relative(facing.getClockWise(), i);
+			if (!level.hasChunkAt(part) || !level.mayInteract(player, part)) return false;
+			BlockState current = level.getBlockState(part);
+			if (i == getMiddleLength() + 1) {
+				if (!current.is(this) || current.getValue(FACING) != facing.getOpposite()) return false;
+			} else if (i > 0 && (!current.is(MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get())
+					|| current.getValue(FACING).getAxis() != facing.getAxis())) return false;
+			reachable |= player.canInteractWithBlock(part, 1);
+		}
+		return reachable;
+	}
+
 	private boolean isChainFormed(Level level, BlockPos pos, BlockState state) {
 		if (this == MSDBlocks.YAMANOTE_RAILWAY_SIGN_MIDDLE.get()) {
 			return true;
@@ -236,7 +259,9 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 		final Direction facing = state.getValue(FACING);
 		final Direction chainDirection = facing.getClockWise();
 		for (int i = 1; i <= getMiddleLength() + 1; i++) {
-			if (!level.getBlockState(pos.relative(chainDirection, i)).canBeReplaced()) {
+			BlockPos target = pos.relative(chainDirection, i);
+			if (!level.getWorldBorder().isWithinBounds(target) || !level.hasChunkAt(target)
+					|| !level.getBlockState(target).canBeReplaced()) {
 				return false;
 			}
 		}
@@ -328,15 +353,14 @@ public class YamanoteRailwaySignBlock extends Block implements EntityBlock {
 		}
 
 		public void setData(LongAVLTreeSet[] selectedIds, String[] signTypes) {
+			if (selectedIds.length != this.selectedIds.length || signTypes.length != signIds.length) return;
 			for (int i = 0; i < this.selectedIds.length; i++) {
 				this.selectedIds[i].clear();
-				if (i < selectedIds.length && selectedIds[i] != null) {
+				if (selectedIds[i] != null) {
 					this.selectedIds[i].addAll(selectedIds[i]);
 				}
 			}
-			if (signIds.length == signTypes.length) {
-				System.arraycopy(signTypes, 0, signIds, 0, signTypes.length);
-			}
+			System.arraycopy(signTypes, 0, signIds, 0, signTypes.length);
 			setChanged();
 			if (level != null) {
 				level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);

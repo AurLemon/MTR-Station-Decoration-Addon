@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -52,6 +53,10 @@ public final class MSDBlocks {
 	private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MSDNeoForge.MOD_ID);
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MSDNeoForge.MOD_ID);
 	private static final Map<String, DeferredItem<BlockItem>> BLOCK_ITEMS = new LinkedHashMap<>();
+	// The original addon registered these as internal variants rather than independent creative items.
+	private static final Set<String> INTERNAL_VARIANTS = Set.of(
+			"yamanote_railway_sign_middle", "surveillance_cameras_wall", "hall_seat_side", "hall_seat_side_mirror"
+	);
 	private static final Set<String> STATION_TAB_BLOCKS = Set.of(
 			"yuuni_pids", "yuuni_2_pids", "yuuni_pids_pole",
 			"yamanote_railway_sign_2_even", "yamanote_railway_sign_2_odd",
@@ -79,35 +84,35 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> YUUNI_2_PIDS =
 			register("yuuni_2_pids", () -> new YuuniPIDSBlock(baseProperties().noOcclusion(), 1, () -> MSDBlockEntities.YUUNI_2_PIDS.get()));
 	public static final DeferredBlock<Block> YUUNI_PIDS_POLE =
-			register("yuuni_pids_pole", () -> new YuuniPIDSPoleBlock(baseProperties().noOcclusion()));
+			register("yuuni_pids_pole", () -> new YuuniPIDSPoleBlock(baseProperties()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_2_EVEN =
-			register("yamanote_railway_sign_2_even", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 2, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_2_EVEN.get()));
+			register("yamanote_railway_sign_2_even", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 2, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_2_EVEN.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_2_ODD =
-			register("yamanote_railway_sign_2_odd", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 2, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_2_ODD.get()));
+			register("yamanote_railway_sign_2_odd", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 2, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_2_ODD.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_3_EVEN =
-			register("yamanote_railway_sign_3_even", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 3, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_3_EVEN.get()));
+			register("yamanote_railway_sign_3_even", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 3, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_3_EVEN.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_3_ODD =
-			register("yamanote_railway_sign_3_odd", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 3, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_3_ODD.get()));
+			register("yamanote_railway_sign_3_odd", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 3, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_3_ODD.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_4_EVEN =
-			register("yamanote_railway_sign_4_even", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 4, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_4_EVEN.get()));
+			register("yamanote_railway_sign_4_even", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 4, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_4_EVEN.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_4_ODD =
-			register("yamanote_railway_sign_4_odd", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 4, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_4_ODD.get()));
+			register("yamanote_railway_sign_4_odd", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 4, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_4_ODD.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_5_EVEN =
-			register("yamanote_railway_sign_5_even", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 5, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_5_EVEN.get()));
+			register("yamanote_railway_sign_5_even", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 5, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_5_EVEN.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_5_ODD =
-			register("yamanote_railway_sign_5_odd", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 5, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_5_ODD.get()));
+			register("yamanote_railway_sign_5_odd", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 5, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_5_ODD.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_6_EVEN =
-			register("yamanote_railway_sign_6_even", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 6, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_6_EVEN.get()));
+			register("yamanote_railway_sign_6_even", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 6, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_6_EVEN.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_6_ODD =
-			register("yamanote_railway_sign_6_odd", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 6, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_6_ODD.get()));
+			register("yamanote_railway_sign_6_odd", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 6, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_6_ODD.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_7_EVEN =
-			register("yamanote_railway_sign_7_even", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 7, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_7_EVEN.get()));
+			register("yamanote_railway_sign_7_even", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 7, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_7_EVEN.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_7_ODD =
-			register("yamanote_railway_sign_7_odd", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 7, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_7_ODD.get()));
+			register("yamanote_railway_sign_7_odd", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 7, true, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_7_ODD.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_MIDDLE =
-			register("yamanote_railway_sign_middle", () -> new YamanoteRailwaySignBlock(baseProperties().noOcclusion().lightLevel(state -> 15), 0, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_2_EVEN.get()));
+			register("yamanote_railway_sign_middle", () -> new YamanoteRailwaySignBlock(baseProperties().lightLevel(state -> 15), 0, false, () -> MSDBlockEntities.YAMANOTE_RAILWAY_SIGN_2_EVEN.get()));
 	public static final DeferredBlock<Block> YAMANOTE_RAILWAY_SIGN_POLE =
-			register("yamanote_railway_sign_pole", () -> new YamanoteRailwaySignPoleBlock(baseProperties().noOcclusion()));
+			register("yamanote_railway_sign_pole", () -> new YamanoteRailwaySignPoleBlock(baseProperties()));
 	public static final DeferredBlock<Block> YAMANOTE_4_PIDS =
 			register("yamanote_4_pids", () -> new Yamanote4PIDSBlock(baseProperties().noOcclusion(), () -> MSDBlockEntities.YAMANOTE_4_PIDS.get()));
 	public static final DeferredBlock<Block> YAMANOTE_5_PIDS =
@@ -117,11 +122,11 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> YAMANOTE_7_PIDS =
 			register("yamanote_7_pids", () -> new Yamanote7PIDSBlock(baseProperties().noOcclusion(), () -> MSDBlockEntities.YAMANOTE_7_PIDS.get()));
 	public static final DeferredBlock<Block> DISPLAY_BOARD_HORIZONTAL =
-			register("display_board_horizontal", () -> new DisplayBoardHorizontalBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
+			register("display_board_horizontal", () -> new DisplayBoardHorizontalBlock(baseProperties().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> DISPLAY_BOARD_VERTICALLY =
-			register("display_board_vertically", () -> new DisplayBoardVerticalBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
+			register("display_board_vertically", () -> new DisplayBoardVerticalBlock(baseProperties().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> DISPLAY_BOARD_VERTICAL =
-			register("display_board_vertical", () -> new DisplayBoardVerticalBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
+			register("display_board_vertical", () -> new DisplayBoardVerticalBlock(baseProperties().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> NEW_CATENARY_NODE =
 			register("new_catenary_node", () -> new NewCatenaryNodeBlock(baseProperties().noOcclusion()));
 	public static final DeferredBlock<Block> RIGID_CATENARY_NODE =
@@ -143,29 +148,29 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> CATENARY_WITH_SHORT_COUNTERWEIGHT_MIRROR =
 			register("catenary_with_short_counterweight_mirror", () -> new BlockCatenaryWithModel(baseProperties().noOcclusion(), BlockCatenaryWithModel.CatenaryModel.CATENARY_SHORT_COUNTERWEIGHT_MIRROR, () -> MSDBlockEntities.CATENARY_WITH_SHORT_COUNTERWEIGHT_MIRROR.get()));
 	public static final DeferredBlock<Block> YUUNI_STANDING_SIGN =
-			register("yuuni_standing_sign", () -> new StandingSignBlock(baseProperties().noOcclusion().lightLevel(state -> 8), () -> MSDBlockEntities.YUUNI_STANDING_SIGN.get()));
+			register("yuuni_standing_sign", () -> new StandingSignBlock(baseProperties().lightLevel(state -> 8), () -> MSDBlockEntities.YUUNI_STANDING_SIGN.get()));
 	public static final DeferredBlock<Block> YUUNI_STANDING_SIGN_1 =
-			register("yuuni_standing_sign_1", () -> new StandingSign1Block(baseProperties().noOcclusion().lightLevel(state -> 8), () -> MSDBlockEntities.YUUNI_STANDING_SIGN_1.get()));
+			register("yuuni_standing_sign_1", () -> new StandingSign1Block(baseProperties().lightLevel(state -> 8), () -> MSDBlockEntities.YUUNI_STANDING_SIGN_1.get()));
 	public static final DeferredBlock<Block> YUUNI_TICKET =
-			register("yuuni_ticket", () -> new YuuniTicketBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
+			register("yuuni_ticket", () -> new YuuniTicketBlock(baseProperties().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> YUUNI_STANDING_SIGN_POLE =
-			register("yuuni_standing_sign_pole", () -> new StandingSignPoleBlock(baseProperties().noOcclusion()));
+			register("yuuni_standing_sign_pole", () -> new StandingSignPoleBlock(baseProperties()));
 	public static final DeferredBlock<Block> SURVEILLANCE_CAMERAS =
-			register("surveillance_cameras", () -> new SurveillanceCamerasBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
+			register("surveillance_cameras", () -> new SurveillanceCamerasBlock(baseProperties().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> SURVEILLANCE_CAMERAS_WALL =
-			register("surveillance_cameras_wall", () -> new SurveillanceCamerasBlock(baseProperties().noOcclusion().lightLevel(state -> 5)));
+			register("surveillance_cameras_wall", () -> new SurveillanceCamerasBlock(baseProperties().lightLevel(state -> 5)));
 	public static final DeferredBlock<Block> HALL_SEAT_MIDDLE =
-			register("hall_seat_middle", () -> new HallSeatBlock(baseProperties().noOcclusion()));
+			register("hall_seat_middle", () -> new HallSeatBlock(movableProperties()));
 	public static final DeferredBlock<Block> HALL_SEAT_SIDE =
-			register("hall_seat_side", () -> new HallSeatBlock(baseProperties().noOcclusion()));
+			register("hall_seat_side", () -> new HallSeatBlock(movableProperties()));
 	public static final DeferredBlock<Block> HALL_SEAT_SIDE_MIRROR =
-			register("hall_seat_side_mirror", () -> new HallSeatBlock(baseProperties().noOcclusion()));
+			register("hall_seat_side_mirror", () -> new HallSeatBlock(movableProperties()));
 	public static final DeferredBlock<Block> LAPTOP =
-			register("laptop", () -> new LegacyLaptopBlock(baseProperties().noOcclusion().requiresCorrectToolForDrops().lightLevel(state -> 2)));
+			register("laptop", () -> new LegacyLaptopBlock(oxygenProperties().noOcclusion().requiresCorrectToolForDrops().lightLevel(state -> 2)));
 	public static final DeferredBlock<Block> CEILING_DOUBLE =
-			register("ceiling_double", () -> new DecorationCeilingBlock(baseProperties().strength(1).noOcclusion().requiresCorrectToolForDrops()));
+			register("ceiling_double", () -> new DecorationCeilingBlock(oxygenProperties().strength(1).noOcclusion().requiresCorrectToolForDrops()));
 	public static final DeferredBlock<Block> CEILING_DOUBLE_LIGHT =
-			register("ceiling_double_light", () -> new DecorationCeilingLightBlock(baseProperties().strength(1).noOcclusion().requiresCorrectToolForDrops().lightLevel(state -> 15)));
+			register("ceiling_double_light", () -> new DecorationCeilingLightBlock(oxygenProperties().strength(1).noOcclusion().requiresCorrectToolForDrops().lightLevel(state -> 15)));
 	public static final DeferredBlock<Block> DECORATION_CEILING =
 			register("decoration_ceiling", () -> new DecorationCeilingBlock(baseProperties().noOcclusion().lightLevel(state -> 3)));
 	public static final DeferredBlock<Block> DECORATION_CEILING_LIGHT =
@@ -173,11 +178,11 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> DECORATION_BOOK =
 			register("decoration_book", () -> new DecorationBookBlock(baseProperties().noOcclusion().lightLevel(state -> 2)));
 	public static final DeferredBlock<Block> DECORATION_FLOOR =
-			register("decoration_floor", () -> new DecorationFloorBlock(baseProperties().noOcclusion()));
+			register("decoration_floor", () -> new DecorationFloorBlock(baseProperties()));
 	public static final DeferredBlock<Block> DECORATION_PC =
-			register("decoration_pc", () -> new DecorationPCBlock(baseProperties().noOcclusion()));
+			register("decoration_pc", () -> new DecorationPCBlock(baseProperties()));
 	public static final DeferredBlock<Block> DECORATION_STAIR =
-			register("decoration_stair", () -> new DecorationStairBlock(baseProperties().noOcclusion()));
+			register("decoration_stair", () -> new DecorationStairBlock(baseProperties()));
 	public static final DeferredBlock<Block> RAILING_STAIR_FLAT =
 			register("railing_stair_flat", () -> new RailingStairBlock(baseProperties().noOcclusion(), false, 0));
 	public static final DeferredBlock<Block> RAILING_STAIR_FLAT_MIRROR =
@@ -259,9 +264,9 @@ public final class MSDBlocks {
 	public static final DeferredBlock<Block> ELECTRIC_POLE_ANOTHER_SIDE =
 			register("electric_pole_another_side", () -> new OldDecorationRackBlock(baseProperties().noOcclusion()));
 	public static final DeferredBlock<Block> ELECTRIC_POLE_TOP_SIDE =
-			register("electric_pole_top_side", () -> new OldElectricPoleBlock(baseProperties().noOcclusion(), false));
+			register("electric_pole_top_side", () -> new OldElectricPoleBlock(movableProperties().noOcclusion(), false));
 	public static final DeferredBlock<Block> ELECTRIC_POLE_TOP_BOTH_SIDE =
-			register("electric_pole_top_both_side", () -> new OldElectricPoleBlock(baseProperties().noOcclusion(), true));
+			register("electric_pole_top_both_side", () -> new OldElectricPoleBlock(movableProperties().noOcclusion(), true));
 	public static final DeferredBlock<Block> CATENARY_NODE =
 			register("catenary_node", () -> new OldNodeBlock(baseProperties().noOcclusion(), () -> MSDBlockEntities.CATENARY_NODE.get()));
 	public static final DeferredBlock<Block> CATENARY_NODE_STYLE_2 =
@@ -289,7 +294,7 @@ public final class MSDBlocks {
 
 	public static void addStationTabItems(Consumer<Item> consumer) {
 		BLOCK_ITEMS.forEach((name, item) -> {
-			if (STATION_TAB_BLOCKS.contains(name)) {
+			if (STATION_TAB_BLOCKS.contains(name) && !INTERNAL_VARIANTS.contains(name)) {
 				consumer.accept(item.get());
 			}
 		});
@@ -319,7 +324,16 @@ public final class MSDBlocks {
 		return block;
 	}
 
+	// MTR 4.0.5 created solid blocks with strength 3. Its boolean selected piston blocking.
 	private static BlockBehaviour.Properties baseProperties() {
+		return movableProperties().pushReaction(PushReaction.BLOCK);
+	}
+
+	private static BlockBehaviour.Properties movableProperties() {
+		return BlockBehaviour.Properties.of().strength(3.0F).forceSolidOn();
+	}
+
+	private static BlockBehaviour.Properties oxygenProperties() {
 		return BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL);
 	}
 }

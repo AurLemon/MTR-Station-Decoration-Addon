@@ -5,6 +5,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"refmap": "msd.refmap.json",
 	"mixins": [
+		"BlockEntityPacketHandlerMixin",
 		"PacketUpdateRailwaySignConfigMixin"
 	],
 	"client": [

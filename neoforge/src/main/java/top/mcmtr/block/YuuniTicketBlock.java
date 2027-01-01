@@ -9,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -51,8 +53,30 @@ public class YuuniTicketBlock extends BlockDirectionalDoubleBlockBase {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		if (!MultiblockPlacement.canPlace(context, context.getClickedPos().above())) return null;
 		final BlockState state = super.getStateForPlacement(context);
 		return state == null ? null : state.setValue(FACING, context.getHorizontalDirection());
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+		Direction partner = state.getValue(HALF) == IBlock.DoubleBlockHalf.UPPER ? Direction.DOWN : Direction.UP;
+		if (direction == partner && (!neighbor.is(this) || neighbor.getValue(HALF) == state.getValue(HALF)
+				|| neighbor.getValue(FACING) != state.getValue(FACING))) {
+			return Blocks.AIR.defaultBlockState();
+		}
+		return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
+	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == IBlock.DoubleBlockHalf.UPPER) {
+			BlockState lower = level.getBlockState(pos.below());
+			if (!lower.is(this) || lower.getValue(HALF) != IBlock.DoubleBlockHalf.LOWER || lower.getValue(FACING) != state.getValue(FACING)) {
+				return state;
+			}
+		}
+		return super.playerWillDestroy(level, pos, state, player);
 	}
 
 	@Override

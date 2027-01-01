@@ -22,13 +22,19 @@ public final class ModelChangeStickItem extends Item {
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
 		final Level level = context.getLevel();
+		final var player = context.getPlayer();
+		if (player == null || !player.mayBuild() || !level.mayInteract(player, context.getClickedPos())) {
+			return InteractionResult.FAIL;
+		}
 		final BlockState state = level.getBlockState(context.getClickedPos());
 		if (!(state.getBlock().asItem() instanceof ModelBlockItem item)
 				|| !(state.getBlock().getStateDefinition().getProperty("type") instanceof IntegerProperty type)) {
 			return InteractionResult.PASS;
 		}
 		if (!level.isClientSide) {
-			final int next = (state.getValue(type) + 1) % item.getModelCount();
+			// Type 5 is placeable from the railing item even though the stick cycles 0..4.
+			final int current = state.getValue(type);
+			final int next = current >= item.getModelCount() - 1 ? 0 : current + 1;
 			level.setBlock(context.getClickedPos(), state.setValue(type, next), Block.UPDATE_ALL);
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);

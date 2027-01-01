@@ -1,5 +1,6 @@
 package top.mcmtr.render;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
@@ -104,9 +105,9 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 					(backSide ? (13 - startX) : (startX - 8)) / 16F + tuning.translateX(),
 					-startY / 16F + i * maxHeight / maxMessages / 16F + tuning.translateY(),
 					(startZ - 8) / 16F + (backSide ? tuning.backDepthNudge() : tuning.frontDepthNudge()) + tuning.translateZ());
-			renderText(poseStack, bufferSource, bigText, colors[i], maxWidth * bigScale / 16F, 0, bigScale, backSide, tuning);
+			renderText(poseStack, bufferSource, bigText, colors[i], maxWidth * bigScale / 16F, 0, bigScale, backSide);
 			if (smallText != null) {
-				renderText(poseStack, bufferSource, smallText, colors[i], maxWidth * smallScale / 16F, 8 / bigScale + rowSpacing, smallScale, backSide, tuning);
+				renderText(poseStack, bufferSource, smallText, colors[i], maxWidth * smallScale / 16F, 8 / bigScale + rowSpacing, smallScale, backSide);
 			}
 			poseStack.popPose();
 		}
@@ -120,8 +121,7 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 			float maxWidth,
 			double y,
 			float scale,
-			boolean rightAlign,
-			StandingSignRenderTuning tuning) {
+			boolean rightAlign) {
 		poseStack.pushPose();
 		poseStack.translate(0, y, 0);
 		poseStack.scale(1 / scale, 1 / scale, 1 / scale);
@@ -130,8 +130,13 @@ public class RenderCustomText extends BlockEntityRendererExtension<AbstractStand
 		if (textWidth > maxWidth) {
 			poseStack.scale(maxWidth / textWidth, 1, 1);
 		}
-		font.drawInBatch(text, rightAlign ? Math.max(0, maxWidth - textWidth) : 0, 0, color | 0xFF000000, false, poseStack.last().pose(), bufferSource, tuning.seeThroughText() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+		font.drawInBatch(text, rightAlign ? Math.max(0, maxWidth - textWidth) : 0, 0, color | 0xFF000000, false, poseStack.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
 		poseStack.popPose();
+	}
+
+	@Override
+	public AABB getRenderBoundingBox(AbstractStandingSignBlock.StandingSignBlockEntity entity) {
+		return new AABB(entity.getBlockPos()).inflate(0.25, 0, 0.25);
 	}
 
 	@Override

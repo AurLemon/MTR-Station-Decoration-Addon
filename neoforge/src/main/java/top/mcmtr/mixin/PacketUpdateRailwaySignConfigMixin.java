@@ -11,9 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import top.mcmtr.block.YamanoteRailwaySignBlock;
+import top.mcmtr.packet.RailwaySignEdit;
 
 @Mixin(PacketUpdateRailwaySignConfig.class)
-public abstract class PacketUpdateRailwaySignConfigMixin {
+public abstract class PacketUpdateRailwaySignConfigMixin implements RailwaySignEdit {
 
 	@Shadow(remap = false)
 	@Final
@@ -27,12 +28,22 @@ public abstract class PacketUpdateRailwaySignConfigMixin {
 	@Final
 	private String[] signIds;
 
+	@Override
+	public BlockPos msd$signPosition() {
+		return blockPos;
+	}
+
 	@Inject(method = "setData", at = @At("HEAD"), cancellable = true, remap = false)
 	private void handleMsdYamanote(Level level, CallbackInfo ci) {
-		if (level == null) {
+		if (level == null || !level.hasChunkAt(blockPos)) {
 			return;
 		}
 		if (level.getBlockEntity(blockPos) instanceof YamanoteRailwaySignBlock.YamanoteRailwaySignBlockEntity signBlockEntity) {
+			if (level.isClientSide) {
+				// Wait for the authoritative update so refused edits never linger on screen.
+				ci.cancel();
+				return;
+			}
 			signBlockEntity.setData(selectedIds, signIds);
 			ci.cancel();
 		}

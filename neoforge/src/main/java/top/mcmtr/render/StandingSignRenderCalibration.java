@@ -71,8 +71,7 @@ public final class StandingSignRenderCalibration {
 				base.translateZ() + delta.z(),
 				base.frontDepthNudge() + delta.frontDepth(),
 				base.backDepthNudge() + delta.backDepth(),
-				base.renderBackText(),
-				base.seeThroughText());
+				base.renderBackText());
 	}
 
 	private static StandingSignRenderCalibration load() {

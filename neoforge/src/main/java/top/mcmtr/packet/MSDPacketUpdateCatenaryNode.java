@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.mtr.packet.PacketBufferReceiver;
 import org.mtr.packet.PacketBufferSender;
 import org.mtr.packet.PacketHandler;
+import top.mcmtr.block.NewCatenaryNodeBlock;
 import top.mcmtr.block.OldNodeBlock;
 import top.mcmtr.init.MSDNeoForgeRuntime;
 
@@ -45,6 +46,7 @@ public final class MSDPacketUpdateCatenaryNode extends PacketHandler {
 		if (runtime == null || !MSDNeoForgeRuntime.canEditWithBrush(serverPlayer, blockPos)) return;
 		final BlockEntity blockEntity = serverPlayer.level().getBlockEntity(blockPos);
 		if (blockEntity instanceof OldNodeBlock.OldNodeBlockEntity oldNodeBlockEntity
+				&& blockEntity.getBlockState().getBlock() instanceof NewCatenaryNodeBlock
 				&& runtime.resetOffset(serverPlayer.serverLevel(), blockPos, offsetX, offsetY, offsetZ)) {
 			oldNodeBlockEntity.setOffsetPosition(offsetX, offsetY, offsetZ);
 		}

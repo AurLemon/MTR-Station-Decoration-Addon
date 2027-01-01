@@ -13,10 +13,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.mtr.block.BlockPIDSHorizontalBase;
 import org.mtr.block.IBlock;
 
-public class Yamanote4PIDSBlock extends BlockPIDSHorizontalBase {
+public class Yamanote4PIDSBlock extends HorizontalPIDSBlock {
 
 	private static final int MAX_ARRIVALS = 3;
 	private final Supplier<BlockEntityType<Yamanote4PIDSBlockEntity>> blockEntityType;

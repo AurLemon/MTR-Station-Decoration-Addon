@@ -54,7 +54,9 @@ public class OldElectricPoleBlock extends Block {
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		final Direction facing = context.getHorizontalDirection();
-		if (hasAnother && (!IBlock.isReplaceable(context, facing, 2) || !IBlock.isReplaceable(context, facing.getOpposite(), 2))) {
+		if (hasAnother && (!MultiblockPlacement.canPlace(context, context.getClickedPos().relative(facing))
+				|| !MultiblockPlacement.canPlace(context, context.getClickedPos().relative(facing.getOpposite()))
+				|| !IBlock.isReplaceable(context, facing, 2) || !IBlock.isReplaceable(context, facing.getOpposite(), 2))) {
 			return null;
 		}
 		return defaultBlockState().setValue(FACING, facing).setValue(IS_LONG, false);
@@ -86,7 +88,10 @@ public class OldElectricPoleBlock extends Block {
 	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
 		if (hasAnother && direction.getAxis() == state.getValue(FACING).getAxis()) {
 			final boolean wing = state.getValue(IS_LONG);
-			if ((!wing || direction == state.getValue(FACING)) && (!neighbor.is(this) || neighbor.getValue(IS_LONG) == wing)) {
+			if (wing && direction != state.getValue(FACING)) return state;
+			if (!neighbor.is(this) || neighbor.getValue(IS_LONG) == wing
+					|| (wing ? neighbor.getValue(FACING).getAxis() != direction.getAxis()
+						: neighbor.getValue(FACING) != direction.getOpposite())) {
 				return Blocks.AIR.defaultBlockState();
 			}
 		}

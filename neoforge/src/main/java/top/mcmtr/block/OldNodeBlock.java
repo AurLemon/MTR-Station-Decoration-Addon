@@ -49,7 +49,8 @@ public class OldNodeBlock extends Block implements EntityBlock, CatenaryNode {
 	public OldNodeBlock(BlockBehaviour.Properties properties, java.util.function.Supplier<BlockEntityType<OldNodeBlockEntity>> blockEntityType) {
 		super(properties);
 		this.blockEntityType = blockEntityType;
-		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(IS_CONNECTED, false));
+		BlockState initial = defaultBlockState().setValue(IS_CONNECTED, false);
+		registerDefaultState(initial.hasProperty(FACING) ? initial.setValue(FACING, Direction.NORTH) : initial);
 	}
 
 	@Override
@@ -66,17 +67,20 @@ public class OldNodeBlock extends Block implements EntityBlock, CatenaryNode {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return defaultBlockState().setValue(FACING, context.getHorizontalDirection()).setValue(IS_CONNECTED, false);
+		BlockState state = defaultBlockState();
+		return state.hasProperty(FACING) ? state.setValue(FACING, context.getHorizontalDirection()) : state;
 	}
 
 	@Override
 	protected BlockState rotate(BlockState state, Rotation rotation) {
+		if (!state.hasProperty(FACING)) return state;
 		final Direction facing = state.getValue(FACING);
 		return facing.getAxis().isVertical() ? state : state.setValue(FACING, rotation.rotate(facing));
 	}
 
 	@Override
 	protected BlockState mirror(BlockState state, Mirror mirror) {
+		if (!state.hasProperty(FACING)) return state;
 		final Direction facing = state.getValue(FACING);
 		return facing.getAxis().isVertical() ? state : state.rotate(mirror.getRotation(facing));
 	}
@@ -129,16 +133,18 @@ public class OldNodeBlock extends Block implements EntityBlock, CatenaryNode {
 	}
 
 	private InteractionResult openScreenWithBrush(BlockState state, Level level, BlockPos pos, Player player) {
+		if (!state.is(MSDBlocks.NEW_CATENARY_NODE.get()) && !state.is(MSDBlocks.TRANS_CATENARY_NODE.get())) {
+			return InteractionResult.PASS;
+		}
 		return IBlock.checkHoldingBrush(level, player, () -> {
 			if (player instanceof ServerPlayer serverPlayer) {
 				if (state.is(MSDBlocks.TRANS_CATENARY_NODE.get())) {
 					if (!MSDNeoForgeRuntime.canEdit(serverPlayer, pos)) {
 						return;
 					}
-					// In-place upgrade: retain the legacy line IDs, connection flag, facing and endpoint offset.
+					// In-place upgrade: retain the legacy line IDs, connection flag and endpoint offset.
 					if (level.getBlockEntity(pos) instanceof OldNodeBlockEntity original
 							&& level.setBlock(pos, MSDBlocks.NEW_CATENARY_NODE.get().defaultBlockState()
-									.setValue(FACING, state.getValue(FACING))
 									.setValue(IS_CONNECTED, state.getValue(IS_CONNECTED)), Block.UPDATE_ALL)
 							&& level.getBlockEntity(pos) instanceof OldNodeBlockEntity replacement) {
 						replacement.setOffsetPosition(original.getOffsetX(), original.getOffsetY(), original.getOffsetZ());

@@ -36,23 +36,22 @@ public class RailingStairBlock extends AbstractChangeModelBlock {
 		if (mirror) {
 			tooltip.add(Component.translatable("tooltip.msd.mirror").withStyle(ChatFormatting.GOLD));
 		}
+		if (defaultType == 0) return;
 		final boolean glass = getDescriptionId().contains("_glass");
 		tooltip.add(Component.translatable(glass ? "tooltip.msd.metal_glass" : "tooltip.msd.metal_iron").withStyle(ChatFormatting.GRAY));
-		if (defaultType != 0) {
-			final String part = switch (defaultType) {
-				case 1 -> "start";
-				case 2 -> "middle";
-				case 3 -> "end";
-				case 4 -> "corner_1";
-				default -> "corner_2";
-			};
-			tooltip.add(Component.translatable("tooltip.msd.part_" + part).withStyle(ChatFormatting.GRAY));
-		}
+		final String part = switch (defaultType) {
+			case 1 -> "start";
+			case 2 -> "middle";
+			case 3 -> "end";
+			case 4 -> "corner_1";
+			default -> "corner_2";
+		};
+		tooltip.add(Component.translatable("tooltip.msd.part_" + part).withStyle(ChatFormatting.GRAY));
 	}
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		final int index = state.getValue(TYPE);
+		final int index = defaultType == 0 ? state.getValue(TYPE) : defaultType;
 		if (index == 4) {
 			return mirror
 					? IBlock.getVoxelShapeByDirection(13, 0, 0, 16, 24, 3, state.getValue(FACING))
